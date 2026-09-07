@@ -90,17 +90,17 @@
         <translation type="vanished">Explorer Finder</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="324"/>
+        <location filename="../main.cpp" line="330"/>
         <source>Explorer Selector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="327"/>
+        <location filename="../main.cpp" line="333"/>
         <source>Settings...</source>
         <translation>設定...</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="344"/>
+        <location filename="../main.cpp" line="350"/>
         <source>Exit</source>
         <translation>離開</translation>
     </message>

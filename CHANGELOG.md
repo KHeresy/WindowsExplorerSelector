@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1] - 2026-09-07
+
+### Fixed
+
+- 修正 Windows 檔案總管重新啟動後，無法取得目前 Explorer 視窗路徑的問題。
+- 改善 Shell Automation COM 物件重新建立期間的查找流程。
+- 增加 COM 物件與回傳指標的安全檢查，避免 Explorer 重啟期間發生空指標存取違規。
+
 ## [0.2.0] - 2026-09-05
 
 ### Added

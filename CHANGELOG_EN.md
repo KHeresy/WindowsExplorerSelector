@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1] - 2026-09-07
+
+### Fixed
+
+- Fixed an issue where the current Explorer window path could not be retrieved after Windows Explorer restarted.
+- Improved the Shell Automation COM object lookup while Explorer is rebuilding its COM registrations.
+- Added safety checks for COM objects and returned pointers to prevent null-pointer access violations during Explorer restarts.
+
 ## [0.2.0] - 2026-09-05
 
 ### Added

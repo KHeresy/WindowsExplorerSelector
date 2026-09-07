@@ -217,7 +217,7 @@ void QExplorerFinder::selectFiles(const QStringList& files)
     
     ComPtr<IShellWindows> spShellWindows;
     hr = CoCreateInstance(CLSID_ShellWindows, NULL, CLSCTX_LOCAL_SERVER, IID_PPV_ARGS(&spShellWindows));
-    if (FAILED(hr)) {
+    if (FAILED(hr) || !spShellWindows) {
         return;
     }
 
@@ -239,11 +239,11 @@ void QExplorerFinder::selectFiles(const QStringList& files)
         hr = spShellWindows->Item(vIndex, &spDisp);
         VariantClear(&vIndex);
         
-        if (FAILED(hr)) continue;
+        if (FAILED(hr) || !spDisp) continue;
 
         ComPtr<IWebBrowser2> spBrowser;
         hr = spDisp.As(&spBrowser);
-        if (FAILED(hr)) continue;
+        if (FAILED(hr) || !spBrowser) continue;
 
         ComPtr<Folder> spFolder;
         if (FAILED(GetFolderFromShellBrowser(spBrowser.Get(), &spFolder))) continue;
@@ -404,9 +404,9 @@ void QExplorerFinder::onCheckExplorerWindow()
                 vIndex.vt = VT_I4;
                 vIndex.lVal = i;
 
-                if (SUCCEEDED(spShellWindows->Item(vIndex, &spDisp))) {
+        if (SUCCEEDED(spShellWindows->Item(vIndex, &spDisp)) && spDisp) {
                     ComPtr<IWebBrowser2> spBrowser;
-                    if (SUCCEEDED(spDisp.As(&spBrowser))) {
+            if (SUCCEEDED(spDisp.As(&spBrowser)) && spBrowser) {
                         ComPtr<Folder> spFolder;
                         if (SUCCEEDED(GetFolderFromShellBrowser(spBrowser.Get(), &spFolder))) {
                             ComPtr<Folder2> spFolder2;

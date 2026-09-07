@@ -55,133 +55,139 @@ void openWindow(const QString& path) {
 
 QString GetActiveExplorerPath() {
     HWND hwnd = GetForegroundWindow();
-    if (!hwnd) return QString();
+    if (!hwnd) {
+        return QString();
+    }
 
     wchar_t className[256];
-    if (!GetClassNameW(hwnd, className, 256)) return QString();
-
+    if (!GetClassNameW(hwnd, className, 256)) {
+        return QString();
+    }
     if (wcscmp(className, L"CabinetWClass") != 0 && wcscmp(className, L"ExploreWClass") != 0) {
         return QString();
     }
-    
-    // Get focus info for the Explorer thread
-    DWORD dwProcessId;
-    DWORD dwThreadId = GetWindowThreadProcessId(hwnd, &dwProcessId);
-    GUITHREADINFO guiInfo = { 0 };
-    guiInfo.cbSize = sizeof(GUITHREADINFO);
-    GetGUIThreadInfo(dwThreadId, &guiInfo);
+
+    DWORD processId = 0;
+    DWORD threadId = GetWindowThreadProcessId(hwnd, &processId);
+    GUITHREADINFO guiInfo = { sizeof(guiInfo) };
+    GetGUIThreadInfo(threadId, &guiInfo);
     HWND hwndFocus = guiInfo.hwndFocus;
 
-    QString foundPath;
-    CoInitialize(NULL); 
-    {
-        ComPtr<IShellWindows> spShellWindows;
-        if (SUCCEEDED(CoCreateInstance(CLSID_ShellWindows, NULL, CLSCTX_LOCAL_SERVER, IID_PPV_ARGS(&spShellWindows)))) {
-            long count = 0;
-            spShellWindows->get_Count(&count);
-            for (long i = 0; i < count; ++i) {
-                ComPtr<IDispatch> spDisp;
-                VARIANT vIndex;
-                VariantInit(&vIndex);
-                vIndex.vt = VT_I4;
-                vIndex.lVal = i;
-                if (SUCCEEDED(spShellWindows->Item(vIndex, &spDisp))) {
-                    ComPtr<IWebBrowser2> spBrowser;
-                    if (SUCCEEDED(spDisp.As(&spBrowser))) {
-                        LONG_PTR hwndBrowser = 0;
-                        spBrowser->get_HWND(&hwndBrowser);
-                        if ((HWND)hwndBrowser == hwnd) {
-                            ComPtr<IDispatch> spDispDoc;
-                            if (SUCCEEDED(spBrowser->get_Document(&spDispDoc))) {
-                                ComPtr<IShellFolderViewDual> spView;
-                                if (SUCCEEDED(spDispDoc.As(&spView))) {
-                                    BOOL visible = FALSE;
-                                    BOOL focused = FALSE;
-                                    
-                                    ComPtr<IServiceProvider> spSP;
-                                    if (SUCCEEDED(spBrowser.As(&spSP))) {
-                                        ComPtr<IShellBrowser> spShellBrowser;
-                                        if (SUCCEEDED(spSP->QueryService(SID_STopLevelBrowser, IID_IShellBrowser, &spShellBrowser))) {
-                                            ComPtr<IShellView> spShellView;
-                                            if (SUCCEEDED(spShellBrowser->QueryActiveShellView(&spShellView))) {
-                                                HWND hwndView = NULL;
-                                                if (SUCCEEDED(spShellView->GetWindow(&hwndView))) {
-                                                    if (IsWindowVisible(hwndView)) {
-                                                        visible = TRUE;
-                                                    }
-                                                    if (hwndFocus && (hwndFocus == hwndView || IsChild(hwndView, hwndFocus))) {
-                                                        focused = TRUE;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
+    HRESULT initResult = CoInitialize(NULL);
+    if (FAILED(initResult)) {
+        return QString();
+    }
 
-                                    if (focused || (visible && foundPath.isEmpty())) {
-                                        ComPtr<Folder> spFolder;
-                                        if (SUCCEEDED(spView->get_Folder(&spFolder))) {
-                                            ComPtr<Folder2> spFolder2;
-                                            if (SUCCEEDED(spFolder.As(&spFolder2))) {
-                                                ComPtr<FolderItem> spFolderSelf;
-                                                if (SUCCEEDED(spFolder2->get_Self(&spFolderSelf))) {
-                                                    BSTR bstrPath;
-                                                    if (SUCCEEDED(spFolderSelf->get_Path(&bstrPath))) {
-                                                        QString tempPath = QString::fromWCharArray(bstrPath);
-                                                        SysFreeString(bstrPath);
-                                                        
-                                                        // If focused, this is definitely the one.
-                                                        if (focused) {
-                                                            foundPath = tempPath;
-                                                            // We can break the outer loop if we found the focused one.
-                                                            // But break logic is tricky inside nested blocks.
-                                                            // We'll set foundPath and break later.
-                                                        } else {
-                                                            // If not focused, but visible, keep it as candidate 
-                                                            // ONLY if we haven't found a focused one yet.
-                                                            // And if we haven't found any visible one yet (foundPath is empty).
-                                                            foundPath = tempPath;
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        if (focused) break;
-                                    }
-                                }
-                            }
-                            if (foundPath.isEmpty()) {
-                                // Keep searching
-                            } else {
-                                // If focused, stop. If just visible, continue to check if another is focused?
-                                // Actually, if we found a focused one, we break immediately.
-                                // If we found a visible one, we store it.
-                                // We continue loop to see if there is a FOCUSED one.
-                                // Wait, the break condition above "if (focused) break;" handles it.
-                                // What about the break condition at end of loop?
-                            }
-                        }
-                    }
+    QString foundPath;
+    ComPtr<IShellWindows> spShellWindows;
+    HRESULT hr = CoCreateInstance(CLSID_ShellWindows, NULL, CLSCTX_LOCAL_SERVER,
+                                  IID_PPV_ARGS(&spShellWindows));
+    if (SUCCEEDED(hr) && spShellWindows) {
+        ComPtr<IDispatch> spDisp;
+        VARIANT location;
+        VariantInit(&location);
+        location.vt = VT_I4;
+        location.lVal = static_cast<LONG>(reinterpret_cast<LONG_PTR>(hwnd));
+        VARIANT rootLocation;
+        VariantInit(&rootLocation);
+
+        long browserHwnd = 0;
+        for (int attempt = 0; attempt < 3 && !spDisp; ++attempt) {
+            hr = spShellWindows->FindWindowSW(&location, &rootLocation, SWC_BROWSER, &browserHwnd,
+                                              SWFO_NEEDDISPATCH, &spDisp);
+            if (!spDisp && attempt < 2) Sleep(100);
+        }
+        VariantClear(&location);
+        VariantClear(&rootLocation);
+
+        if (!spDisp) {
+            long count = 0;
+            HRESULT enumResult = spShellWindows->get_Count(&count);
+
+            for (long i = 0; i < count && !spDisp; ++i) {
+                VARIANT index;
+                VariantInit(&index);
+                index.vt = VT_I4;
+                index.lVal = i;
+
+                ComPtr<IDispatch> candidate;
+                HRESULT itemResult = spShellWindows->Item(index, &candidate);
+                VariantClear(&index);
+                if (FAILED(itemResult) || !candidate) {
+                    continue;
                 }
-                VariantClear(&vIndex);
-                // If we found the focused one, break entirely.
-                // We need a way to check if 'foundPath' came from a focused match.
-                // Re-check focused state?
-                // Or just: if we found a path, check if we should stop.
-                // If we assume only one tab is visible, we could stop. 
-                // But the problem is IsWindowVisible might be unreliable.
-                // So: Prioritize Focused. If no Focus, fallback to First Visible.
-                
-                // My logic above:
-                // if (focused) break; 
-                // But this break only exits the `if ((HWND)hwndBrowser == hwnd)` block? No, it's inside `if` but loop is outside.
-                // Wait, `break` exits the nearest loop (the `for` loop). Correct.
-                
-                // So if focused, we break and use it.
-                // If visible, we set foundPath (if empty) and continue.
-                // If we later find a focused one, we overwrite foundPath and break.
+
+                ComPtr<IWebBrowser2> candidateBrowser;
+                HRESULT queryResult = candidate.As(&candidateBrowser);
+                LONG_PTR candidateHwnd = 0;
+                if (SUCCEEDED(queryResult) && candidateBrowser) {
+                    queryResult = candidateBrowser->get_HWND(&candidateHwnd);
+                } else if (SUCCEEDED(queryResult)) {
+                    queryResult = E_POINTER;
+                }
+                if (SUCCEEDED(queryResult) && reinterpret_cast<HWND>(candidateHwnd) == hwnd) {
+                    spDisp = candidate;
+                }
             }
         }
+
+        ComPtr<IWebBrowser2> spBrowser;
+        LONG_PTR browserWindow = 0;
+        if (!spDisp) {
+        } else if (FAILED(hr = spDisp.As(&spBrowser)) || !spBrowser) {
+            if (SUCCEEDED(hr)) hr = E_POINTER;
+        } else if (FAILED(hr = spBrowser->get_HWND(&browserWindow))) {
+        } else if (reinterpret_cast<HWND>(browserWindow) != hwnd) {
+        } else {
+            ComPtr<IDispatch> spDispDoc;
+            ComPtr<IShellFolderViewDual> spView;
+            if (FAILED(hr = spBrowser->get_Document(&spDispDoc))) {
+            } else if (FAILED(hr = spDispDoc.As(&spView))) {
+            } else {
+                BOOL visible = FALSE;
+                BOOL focused = FALSE;
+                ComPtr<IServiceProvider> spServiceProvider;
+                ComPtr<IShellBrowser> spShellBrowser;
+                ComPtr<IShellView> spShellView;
+                HWND hwndView = NULL;
+                hr = spBrowser.As(&spServiceProvider);
+                if (SUCCEEDED(hr)) {
+                    hr = spServiceProvider->QueryService(SID_STopLevelBrowser,
+                                                         IID_IShellBrowser, &spShellBrowser);
+                }
+                if (SUCCEEDED(hr)) {
+                    hr = spShellBrowser->QueryActiveShellView(&spShellView);
+                }
+                if (SUCCEEDED(hr)) {
+                    hr = spShellView->GetWindow(&hwndView);
+                }
+                if (SUCCEEDED(hr)) {
+                    visible = IsWindowVisible(hwndView);
+                    focused = hwndFocus && (hwndFocus == hwndView || IsChild(hwndView, hwndFocus));
+                } else {
+                }
+
+                if (focused || visible) {
+                    ComPtr<Folder> spFolder;
+                    ComPtr<Folder2> spFolder2;
+                    ComPtr<FolderItem> spFolderSelf;
+                    BSTR path = nullptr;
+                    hr = spView->get_Folder(&spFolder);
+                    if (SUCCEEDED(hr)) hr = spFolder.As(&spFolder2);
+                    if (SUCCEEDED(hr)) hr = spFolder2->get_Self(&spFolderSelf);
+                    if (SUCCEEDED(hr)) hr = spFolderSelf->get_Path(&path);
+                    if (SUCCEEDED(hr)) {
+                        foundPath = QString::fromWCharArray(path);
+                        SysFreeString(path);
+                    } else {
+                    }
+                } else {
+                }
+            }
+        }
+    } else {
     }
+
     CoUninitialize();
     return foundPath;
 }
