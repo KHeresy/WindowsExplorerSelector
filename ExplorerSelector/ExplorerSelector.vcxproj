@@ -111,6 +111,7 @@
     <QtUic Include="SettingsDialog.ui" />
     <QtMoc Include="QExplorerFinder.h" />
     <QtMoc Include="SettingsDialog.h" />
+    <ClInclude Include="ExplorerUtils.h" />
     <ClCompile Include="QExplorerFinder.cpp" />
     <ClCompile Include="SettingsDialog.cpp" />
     <ClCompile Include="main.cpp" />

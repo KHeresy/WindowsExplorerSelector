@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2] - 2026-09-12
+
+### Fixed
+
+- Fixed an issue where the first tab was captured instead of the currently active tab when Windows 11 File Explorer has multiple tabs.
+- Improved File Explorer tab matching to accurately identify the active tab via `ShellTabWindowClass` Z-order.
+- Fixed an issue where selecting files could target an inactive tab when multiple tabs open the same path.
+
 ## [0.2.1] - 2026-09-07
 
 ### Fixed

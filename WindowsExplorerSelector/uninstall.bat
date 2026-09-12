@@ -1,1 +1,0 @@
-regsvr32 /u SelectorExplorerPlugin.dll

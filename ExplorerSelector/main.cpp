@@ -1,6 +1,7 @@
 #include "QExplorerFinder.h"
 #include "../Version.h"
 #include "SettingsDialog.h"
+#include "ExplorerUtils.h"
 #include <QtWidgets/QApplication>
 #include <QtNetwork/QLocalServer>
 #include <QtNetwork/QLocalSocket>
@@ -67,12 +68,6 @@ QString GetActiveExplorerPath() {
         return QString();
     }
 
-    DWORD processId = 0;
-    DWORD threadId = GetWindowThreadProcessId(hwnd, &processId);
-    GUITHREADINFO guiInfo = { sizeof(guiInfo) };
-    GetGUIThreadInfo(threadId, &guiInfo);
-    HWND hwndFocus = guiInfo.hwndFocus;
-
     HRESULT initResult = CoInitialize(NULL);
     if (FAILED(initResult)) {
         return QString();
@@ -83,109 +78,38 @@ QString GetActiveExplorerPath() {
     HRESULT hr = CoCreateInstance(CLSID_ShellWindows, NULL, CLSCTX_LOCAL_SERVER,
                                   IID_PPV_ARGS(&spShellWindows));
     if (SUCCEEDED(hr) && spShellWindows) {
-        ComPtr<IDispatch> spDisp;
-        VARIANT location;
-        VariantInit(&location);
-        location.vt = VT_I4;
-        location.lVal = static_cast<LONG>(reinterpret_cast<LONG_PTR>(hwnd));
-        VARIANT rootLocation;
-        VariantInit(&rootLocation);
+        ComPtr<IWebBrowser2> spBrowser;
 
-        long browserHwnd = 0;
-        for (int attempt = 0; attempt < 3 && !spDisp; ++attempt) {
-            hr = spShellWindows->FindWindowSW(&location, &rootLocation, SWC_BROWSER, &browserHwnd,
-                                              SWFO_NEEDDISPATCH, &spDisp);
-            if (!spDisp && attempt < 2) Sleep(100);
-        }
-        VariantClear(&location);
-        VariantClear(&rootLocation);
-
-        if (!spDisp) {
-            long count = 0;
-            HRESULT enumResult = spShellWindows->get_Count(&count);
-
-            for (long i = 0; i < count && !spDisp; ++i) {
-                VARIANT index;
-                VariantInit(&index);
-                index.vt = VT_I4;
-                index.lVal = i;
-
-                ComPtr<IDispatch> candidate;
-                HRESULT itemResult = spShellWindows->Item(index, &candidate);
-                VariantClear(&index);
-                if (FAILED(itemResult) || !candidate) {
-                    continue;
-                }
-
-                ComPtr<IWebBrowser2> candidateBrowser;
-                HRESULT queryResult = candidate.As(&candidateBrowser);
-                LONG_PTR candidateHwnd = 0;
-                if (SUCCEEDED(queryResult) && candidateBrowser) {
-                    queryResult = candidateBrowser->get_HWND(&candidateHwnd);
-                } else if (SUCCEEDED(queryResult)) {
-                    queryResult = E_POINTER;
-                }
-                if (SUCCEEDED(queryResult) && reinterpret_cast<HWND>(candidateHwnd) == hwnd) {
-                    spDisp = candidate;
-                }
+        // Try up to 3 attempts with brief delays in case Explorer is still updating
+        for (int attempt = 0; attempt < 3 && !spBrowser; ++attempt) {
+            spBrowser = FindActiveBrowserForWindow(spShellWindows.Get(), hwnd);
+            if (!spBrowser && attempt < 2) {
+                Sleep(100);
             }
         }
 
-        ComPtr<IWebBrowser2> spBrowser;
-        LONG_PTR browserWindow = 0;
-        if (!spDisp) {
-        } else if (FAILED(hr = spDisp.As(&spBrowser)) || !spBrowser) {
-            if (SUCCEEDED(hr)) hr = E_POINTER;
-        } else if (FAILED(hr = spBrowser->get_HWND(&browserWindow))) {
-        } else if (reinterpret_cast<HWND>(browserWindow) != hwnd) {
-        } else {
+        if (spBrowser) {
             ComPtr<IDispatch> spDispDoc;
             ComPtr<IShellFolderViewDual> spView;
-            if (FAILED(hr = spBrowser->get_Document(&spDispDoc))) {
-            } else if (FAILED(hr = spDispDoc.As(&spView))) {
-            } else {
-                BOOL visible = FALSE;
-                BOOL focused = FALSE;
-                ComPtr<IServiceProvider> spServiceProvider;
-                ComPtr<IShellBrowser> spShellBrowser;
-                ComPtr<IShellView> spShellView;
-                HWND hwndView = NULL;
-                hr = spBrowser.As(&spServiceProvider);
-                if (SUCCEEDED(hr)) {
-                    hr = spServiceProvider->QueryService(SID_STopLevelBrowser,
-                                                         IID_IShellBrowser, &spShellBrowser);
-                }
-                if (SUCCEEDED(hr)) {
-                    hr = spShellBrowser->QueryActiveShellView(&spShellView);
-                }
-                if (SUCCEEDED(hr)) {
-                    hr = spShellView->GetWindow(&hwndView);
-                }
-                if (SUCCEEDED(hr)) {
-                    visible = IsWindowVisible(hwndView);
-                    focused = hwndFocus && (hwndFocus == hwndView || IsChild(hwndView, hwndFocus));
-                } else {
-                }
-
-                if (focused || visible) {
+            if (SUCCEEDED(spBrowser->get_Document(&spDispDoc)) && spDispDoc) {
+                if (SUCCEEDED(spDispDoc.As(&spView)) && spView) {
                     ComPtr<Folder> spFolder;
                     ComPtr<Folder2> spFolder2;
                     ComPtr<FolderItem> spFolderSelf;
                     BSTR path = nullptr;
-                    hr = spView->get_Folder(&spFolder);
-                    if (SUCCEEDED(hr)) hr = spFolder.As(&spFolder2);
-                    if (SUCCEEDED(hr)) hr = spFolder2->get_Self(&spFolderSelf);
-                    if (SUCCEEDED(hr)) hr = spFolderSelf->get_Path(&path);
-                    if (SUCCEEDED(hr)) {
-                        foundPath = QString::fromWCharArray(path);
-                        SysFreeString(path);
-                    } else {
+                    if (SUCCEEDED(spView->get_Folder(&spFolder)) && spFolder) {
+                        if (SUCCEEDED(spFolder.As(&spFolder2)) && spFolder2) {
+                            if (SUCCEEDED(spFolder2->get_Self(&spFolderSelf)) && spFolderSelf) {
+                                if (SUCCEEDED(spFolderSelf->get_Path(&path)) && path) {
+                                    foundPath = QString::fromWCharArray(path);
+                                    SysFreeString(path);
+                                }
+                            }
+                        }
                     }
-                } else {
                 }
             }
         }
-    } else {
     }
 
     CoUninitialize();
@@ -301,6 +225,12 @@ int main(int argc, char *argv[])
         if (args.count() > 1) {
             socket.write(args[1].toUtf8());
             socket.waitForBytesWritten(1000);
+        } else {
+            QString path = GetActiveExplorerPath();
+            if (!path.isEmpty()) {
+                socket.write(path.toUtf8());
+                socket.waitForBytesWritten(1000);
+            }
         }
         return 0;
     }

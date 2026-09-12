@@ -13,6 +13,7 @@
 #include <exdisp.h>
 #include <servprov.h>
 #include <wrl/client.h>
+#include "ExplorerUtils.h"
 
 using namespace Microsoft::WRL;
 
@@ -273,29 +274,46 @@ void QExplorerFinder::selectFiles(const QStringList& files)
             ComPtr<IShellFolderViewDual> spView;
             if (FAILED(spDispDoc.As(&spView))) continue;
 
-            bool isVisible = false;
-            ComPtr<IServiceProvider> spSP;
-            if (SUCCEEDED(spBrowser.As(&spSP))) {
-                ComPtr<IShellBrowser> spShellBrowser;
-                if (SUCCEEDED(spSP->QueryService(SID_STopLevelBrowser, IID_IShellBrowser, &spShellBrowser))) {
-                    ComPtr<IShellView> spShellView;
-                    if (SUCCEEDED(spShellBrowser->QueryActiveShellView(&spShellView))) {
-                        HWND hwndView = NULL;
-                        if (SUCCEEDED(spShellView->GetWindow(&hwndView))) {
-                            if (IsWindowVisible(hwndView)) {
-                                isVisible = true;
+            bool isActive = false;
+            LONG_PTR hwndLong = 0;
+            if (SUCCEEDED(spBrowser->get_HWND(&hwndLong))) {
+                HWND hwndCabinet = reinterpret_cast<HWND>(hwndLong);
+                HWND hwndActiveTab = GetActiveShellTabWindow(hwndCabinet);
+                if (hwndActiveTab) {
+                    ComPtr<IServiceProvider> spSP;
+                    if (SUCCEEDED(spBrowser.As(&spSP)) && spSP) {
+                        ComPtr<IShellBrowser> spShellBrowser;
+                        if (SUCCEEDED(spSP->QueryService(SID_STopLevelBrowser, IID_PPV_ARGS(&spShellBrowser))) && spShellBrowser) {
+                            HWND hwndTab = NULL;
+                            if (SUCCEEDED(spShellBrowser->GetWindow(&hwndTab)) && hwndTab == hwndActiveTab) {
+                                isActive = true;
+                            }
+                        }
+                    }
+                } else {
+                    // Fallback for non-tabbed Explorer (e.g. Windows 10)
+                    ComPtr<IServiceProvider> spSP;
+                    if (SUCCEEDED(spBrowser.As(&spSP)) && spSP) {
+                        ComPtr<IShellBrowser> spShellBrowser;
+                        if (SUCCEEDED(spSP->QueryService(SID_STopLevelBrowser, IID_IShellBrowser, &spShellBrowser)) && spShellBrowser) {
+                            ComPtr<IShellView> spShellView;
+                            if (SUCCEEDED(spShellBrowser->QueryActiveShellView(&spShellView)) && spShellView) {
+                                HWND hwndView = NULL;
+                                if (SUCCEEDED(spShellView->GetWindow(&hwndView)) && IsWindowVisible(hwndView)) {
+                                    isActive = true;
+                                }
                             }
                         }
                     }
                 }
             }
-            
-            if (isVisible || !bestBrowser) {
+
+            if (isActive || !bestBrowser) {
                 bestBrowser = spBrowser;
                 bestView = spView;
                 bestFolder = spFolder;
-                
-                if (isVisible) break; // Found the active tab, stop searching
+
+                if (isActive) break; // Found the active tab, stop searching
             }
         }
     }
