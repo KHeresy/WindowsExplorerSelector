@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.3] - 2026-12-13
+
+### Changed
+
+- Upgraded Qt to 6.12.1.
+
 ## [0.2.2] - 2026-09-12
 
 ### Fixed

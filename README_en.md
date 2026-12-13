@@ -1,6 +1,6 @@
 # Windows Explorer Selector
 
-Version: 0.2.2
+Version: 0.2.3
 
 > [!CAUTION]
 > **⚠️ Caution: The code, documentation, and icons in this project were generated with assistance from Gemini and GPT 5.6.**  
@@ -35,7 +35,7 @@ This is a Windows Explorer enhancement tool that provides real-time search and f
 
 *   Windows 11 (64-bit)
 *   Visual Studio 2026 (for compilation)
-*   Qt 6.11.2 (MSVC 2022 64-bit)
+*   Qt 6.12.1 (MSVC 2022 64-bit)
 
 ## Project Structure
 
@@ -45,7 +45,7 @@ This is a Windows Explorer enhancement tool that provides real-time search and f
 
 ## Build Instructions
 
-1.  Ensure Visual Studio 2026 and Qt 6.11.2 (with the Network module) are installed.
+1.  Ensure Visual Studio 2026 and Qt 6.12.1 (with the Network module) are installed.
 2.  Open `ExplorerSelector.slnx`.
 3.  Select the `Release` configuration and `x64` platform.
 4.  Build the solution.
