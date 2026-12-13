@@ -1,6 +1,6 @@
 # Windows Explorer Selector
 
-版本：0.2.2
+版本：0.2.3
 
 > [!CAUTION]
 > **⚠️ 警語：本專案之程式碼、文件與圖示由 Gemini 和 GPT 5.6 協助產生。**  
@@ -35,7 +35,7 @@
 
 *   Windows 11 (64-bit)
 *   Visual Studio 2026 (用於編譯)
-*   Qt 6.11.2 (MSVC 2022 64-bit)
+*   Qt 6.12.1 (MSVC 2022 64-bit)
 
 ## 專案結構
 
@@ -45,7 +45,7 @@
 
 ## 編譯說明
 
-1.  確保已安裝 Visual Studio 2026 與 Qt 6.11.2 (並包含 Network 模組)。
+1.  確保已安裝 Visual Studio 2026 與 Qt 6.12.1 (並包含 Network 模組)。
 2.  開啟 `ExplorerSelector.slnx`。
 3.  選擇 `Release` 設定，平台選擇 `x64`。
 4.  建置方案 (Build Solution)。
