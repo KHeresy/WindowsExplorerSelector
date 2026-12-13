@@ -50,6 +50,10 @@ This is a Windows Explorer enhancement tool that provides real-time search and f
 3.  Select the `Release` configuration and `x64` platform.
 4.  Build the solution.
 
+## Scoop Releases
+
+After a valid `v*.*.*` tag passes the build, GitHub Actions publishes the Release and updates the existing `bucket/explorer-selector.json` manifest in HeresyApps (version, download URL, and SHA256). Create this manifest in HeresyApps before the first release. This cross-repository update requires a `HERESYAPPS_TOKEN` repository secret containing a fine-grained personal access token with write access to `KHeresy/HeresyApps` contents.
+
 ## Manual Installation (Optional)
 
 The main program does not require the plugin to be installed or registered. Register the DLL only if you want Explorer context-menu or Windows 11 first-level menu integration:

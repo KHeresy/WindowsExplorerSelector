@@ -50,6 +50,26 @@
 3.  選擇 `Release` 設定，平台選擇 `x64`。
 4.  建置方案 (Build Solution)。
 
+## Scoop 發行
+
+推送符合版本的 `v*.*.*` tag 並通過建置後，GitHub Actions 會發佈 Release，並更新 HeresyApps 中既有的 `bucket/explorer-selector.json` manifest（版本、下載網址與 SHA256）。首次發佈前，請先在 HeresyApps 手動建立此 manifest。跨 repository 更新需要在本 repository 設定 `HERESYAPPS_TOKEN` secret；使用可寫入 `KHeresy/HeresyApps` 內容的 fine-grained personal access token。
+
+## 使用 Scoop 安裝
+
+新增 HeresyApps bucket 並安裝：
+
+```powershell
+scoop bucket add heresyapps https://github.com/KHeresy/HeresyApps
+scoop install heresyapps/explorer-selector
+```
+
+更新 Scoop 套件：
+
+```powershell
+scoop update
+scoop update explorer-selector
+```
+
 ## 手動安裝（選用）
 
 主程式不需要安裝或註冊插件即可運作。若要使用檔案總管右鍵選單或 Windows 11 第一層選單整合，才需要註冊 DLL：

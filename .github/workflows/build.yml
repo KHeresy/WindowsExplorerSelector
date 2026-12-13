@@ -126,6 +126,23 @@ jobs:
           name: ExplorerSelector-Windows-x64
           path: release-assets
 
+      - name: Validate HeresyApps token
+        env:
+          HERESYAPPS_TOKEN: ${{ secrets.HERESYAPPS_TOKEN }}
+        run: |
+          if [[ -z "$HERESYAPPS_TOKEN" ]]; then
+            echo "::error::Set the HERESYAPPS_TOKEN repository secret with write access to KHeresy/HeresyApps."
+            exit 1
+          fi
+
+      - name: Checkout HeresyApps
+        uses: actions/checkout@v7
+        with:
+          repository: KHeresy/HeresyApps
+          ref: main
+          token: ${{ secrets.HERESYAPPS_TOKEN }}
+          path: heresyapps
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -133,3 +150,43 @@ jobs:
           name: Explorer Selector ${{ github.ref_name }}
           generate_release_notes: true
           files: release-assets/ExplorerSelector-Release.zip
+
+      - name: Update Scoop manifest
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          version = tag.removeprefix("v")
+          asset = Path("release-assets/ExplorerSelector-Release.zip")
+          manifest_path = Path("heresyapps/bucket/explorer-selector.json")
+
+          if not manifest_path.exists():
+              raise FileNotFoundError(f"Scoop manifest must be created before release: {manifest_path}")
+
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          manifest.update({
+              "version": version,
+              "url": f"https://github.com/KHeresy/WindowsExplorerSelector/releases/download/{tag}/ExplorerSelector-Release.zip",
+              "hash": hashlib.sha256(asset.read_bytes()).hexdigest(),
+          })
+
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Commit Scoop manifest update
+        run: |
+          git -C heresyapps config user.name "github-actions[bot]"
+          git -C heresyapps config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C heresyapps add bucket/explorer-selector.json
+          if git -C heresyapps diff --cached --quiet; then
+            echo "Scoop manifest is already up to date."
+          else
+            git -C heresyapps commit -m "Update Explorer Selector to $GITHUB_REF_NAME"
+            git -C heresyapps push
+          fi
