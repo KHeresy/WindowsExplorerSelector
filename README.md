@@ -1,9 +1,9 @@
 # Windows Explorer Selector
 
-版本：0.3.0
+版本：0.4.0
 
 > [!CAUTION]
-> **⚠️ 警語：本專案之程式碼、文件與圖示由 Gemini 和 GPT 5.6 協助產生。**  
+> **⚠️ 警語：本專案之程式碼、文件與圖示由 Gemini 和 GPT 協助產生。**  
 > 使用者應自行評估安全風險，作者不保證程式碼的絕對正確性與安全性。
 
 這是一個 Windows 檔案總管增強工具，提供即時搜尋並直接在原生檔案總管視窗中選取檔案的功能。
@@ -74,6 +74,13 @@ scoop install heresyapps/explorer-selector
 scoop update
 scoop update explorer-selector
 ```
+
+> **提示**：由於 Scoop 預設會在執行 `pre_uninstall` hook 之前就檢查並跳過執行中的程式，更新前請先透過工作列系統匣圖示的右鍵選單選擇「離開」關閉程式，或透過 `--exit` 參數（`0.4.0` 起支援）關閉後再更新：
+>
+> ```powershell
+> & "$env:USERPROFILE\scoop\apps\explorer-selector\current\ExplorerSelector.exe" --exit
+> scoop update explorer-selector
+> ```
 
 ## 手動安裝（選用）
 

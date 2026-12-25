@@ -177,11 +177,28 @@ public:
     }
 };
 
+static constexpr char kIpcServerName[] = "ExplorerSelectorServer";
+static constexpr char kExitCommand[] = "\x01EXIT";
+
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     app.setApplicationVersion(EXPLORER_SELECTOR_VERSION_STRING);
     app.setQuitOnLastWindowClosed(false);
+
+    const QStringList args = QCoreApplication::arguments();
+    const QString serverName = QString::fromLatin1(kIpcServerName);
+    if (args.contains(QStringLiteral("--exit"), Qt::CaseInsensitive)) {
+        QLocalSocket socket;
+        socket.connectToServer(serverName);
+        if (socket.waitForConnected(500)) {
+            socket.write(kExitCommand);
+            socket.flush();
+            socket.waitForBytesWritten(1000);
+            socket.waitForDisconnected(3000);
+        }
+        return 0;
+    }
 
     QSettings settings("ExplorerSelector", "ExplorerSelector");
     QString lang = settings.value("Language", "").toString();
@@ -217,11 +234,9 @@ int main(int argc, char *argv[])
         app.installTranslator(&qtTranslator);
     }
 
-    QString serverName = "ExplorerSelectorServer";
     QLocalSocket socket;
     socket.connectToServer(serverName);
     if (socket.waitForConnected(500)) {
-        QStringList args = QCoreApplication::arguments();
         if (args.count() > 1) {
             socket.write(args[1].toUtf8());
             socket.waitForBytesWritten(1000);
@@ -241,10 +256,15 @@ int main(int argc, char *argv[])
         server.listen(serverName);
     }
 
-    QObject::connect(&server, &QLocalServer::newConnection, [&server]() {
+    QObject::connect(&server, &QLocalServer::newConnection, [&server, &app]() {
         QLocalSocket* clientConnection = server.nextPendingConnection();
-        QObject::connect(clientConnection, &QLocalSocket::readyRead, [clientConnection]() {
+        QObject::connect(clientConnection, &QLocalSocket::readyRead, [clientConnection, &app]() {
             QByteArray data = clientConnection->readAll();
+            if (data == kExitCommand) {
+                clientConnection->disconnectFromServer();
+                app.quit();
+                return;
+            }
             QString path = QString::fromUtf8(data);
             if (!path.isEmpty()) {
                 openWindow(path);
@@ -252,6 +272,8 @@ int main(int argc, char *argv[])
         });
         QObject::connect(clientConnection, &QLocalSocket::disconnected, clientConnection, &QLocalSocket::deleteLater);
     });
+
+    SettingsDialog::syncAutoStartPath();
 
     ExplorerHotkeyFilter hotkeyFilter;
     app.installNativeEventFilter(&hotkeyFilter);
@@ -279,11 +301,14 @@ int main(int argc, char *argv[])
     trayMenu.addSeparator();
     QAction* exitAction = trayMenu.addAction(QObject::tr("Exit"));
     QObject::connect(exitAction, &QAction::triggered, &app, &QApplication::quit);
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, [&trayIcon, &server]() {
+        trayIcon.hide();
+        server.close();
+    });
     
     trayIcon.setContextMenu(&trayMenu);
     trayIcon.show();
 
-    QStringList args = QCoreApplication::arguments();
     if (args.count() > 1) {
         openWindow(args[1]);
     }

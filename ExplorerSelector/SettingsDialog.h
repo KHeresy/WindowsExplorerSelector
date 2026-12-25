@@ -11,7 +11,9 @@ public:
     SettingsDialog(QWidget *parent = nullptr);
     ~SettingsDialog();
 
+    static QString resolveStableExecutablePath();
     static void applyAutoStart(bool enable);
+    static void syncAutoStartPath();
     static QKeySequence getHotkey();
     
     void accept() override;

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] - 
+
+### Added
+
+- Added the `--exit` command-line flag to request a graceful exit from the running instance via the existing local IPC (`ExplorerSelectorServer`); exits immediately without launching a new instance if not running, enabling automated shutdown during Scoop update and uninstall hooks.
+- Added `SettingsDialog::resolveStableExecutablePath()` and `SettingsDialog::syncAutoStartPath()` to normalize the auto-start executable path to `current\ExplorerSelector.exe` when running under a Scoop-style `current` junction layout, and automatically repair stale or version-pinned registry entries on startup while leaving non-Scoop installations unchanged.
+
+### Changed
+
+- Explicitly hid the system tray icon and closed `QLocalServer` on `QCoreApplication::aboutToQuit` to prevent stale tray icons or leftover IPC handles.
+- Updated the restart after changing languages to launch via the normalized stable executable path.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

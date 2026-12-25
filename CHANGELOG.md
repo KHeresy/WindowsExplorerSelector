@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] - 
+
+### Added
+
+- 新增 `--exit` 命令列參數，透過既有本機 IPC（`ExplorerSelectorServer`）要求常駐中的程式優雅退出；若程式未執行則直接結束且不啟動新實體，方便 Scoop 更新與移除流程自動關閉程式。
+- 新增 `SettingsDialog::resolveStableExecutablePath()` 與 `SettingsDialog::syncAutoStartPath()`，在 Scoop 等 `current` Junction 安裝結構下自動將開機自動啟動路徑正規化為 `current\ExplorerSelector.exe`，並在啟動時自動修復已失效或仍指向舊版目錄的註冊表路徑（非 Scoop 環境維持原本路徑）。
+
+### Changed
+
+- 退出時於 `QCoreApplication::aboutToQuit` 主動隱藏系統匣圖示並關閉 `QLocalServer`，避免殘留圖示或管道資源。
+- 切換語言後重新啟動程式時，改用正規化後的穩定執行檔路徑。
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

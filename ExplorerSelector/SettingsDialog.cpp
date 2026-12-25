@@ -3,6 +3,7 @@
 #include <QSettings>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QKeySequence>
 #include <QMessageBox>
 #include <QProcess>
@@ -128,7 +129,7 @@ void SettingsDialog::accept()
             QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
         
         if (ret == QMessageBox::Yes) {
-            QProcess::startDetached(QCoreApplication::applicationFilePath(), QStringList());
+            QProcess::startDetached(resolveStableExecutablePath(), QStringList());
             QCoreApplication::quit();
             return;
         }
@@ -144,15 +145,78 @@ void SettingsDialog::on_btnClearHistory_clicked()
     QMessageBox::information(this, tr("History Cleared"), tr("Search history has been cleared."));
 }
 
+QString SettingsDialog::resolveStableExecutablePath()
+{
+    const QString exePath = QCoreApplication::applicationFilePath();
+    const QFileInfo exeInfo(exePath);
+    const QString exeName = exeInfo.fileName();
+
+    QDir parentDir = exeInfo.dir();
+    if (parentDir.cdUp()) {
+        const QFileInfo currentExe(parentDir.filePath(QStringLiteral("current/") + exeName));
+        if (currentExe.exists()) {
+            const QString currentCanonical = currentExe.canonicalFilePath();
+            const QString exeCanonical = exeInfo.canonicalFilePath();
+            if (!currentCanonical.isEmpty() &&
+                currentCanonical.compare(exeCanonical, Qt::CaseInsensitive) == 0) {
+                return QDir::toNativeSeparators(QDir::cleanPath(currentExe.absoluteFilePath()));
+            }
+        }
+    }
+
+    return QDir::toNativeSeparators(QDir::cleanPath(exePath));
+}
+
 void SettingsDialog::applyAutoStart(bool enable)
 {
 #ifdef Q_OS_WIN
     QSettings bootSettings("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", QSettings::NativeFormat);
-    QString appPath = QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
+    QString appPath = resolveStableExecutablePath();
     if (enable) {
         bootSettings.setValue("ExplorerSelector", "\"" + appPath + "\"");
     } else {
         bootSettings.remove("ExplorerSelector");
+    }
+#else
+    Q_UNUSED(enable);
+#endif
+}
+
+void SettingsDialog::syncAutoStartPath()
+{
+#ifdef Q_OS_WIN
+    QSettings settings("ExplorerSelector", "ExplorerSelector");
+    if (!settings.value("AutoStart", false).toBool()) {
+        return;
+    }
+
+    QSettings bootSettings("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", QSettings::NativeFormat);
+    const QString existingValue = bootSettings.value("ExplorerSelector").toString().trimmed();
+    const QString desiredPath = resolveStableExecutablePath();
+    const QString desiredValue = "\"" + desiredPath + "\"";
+
+    if (existingValue.compare(desiredValue, Qt::CaseInsensitive) == 0) {
+        return;
+    }
+
+    QString existingPath = existingValue;
+    if (existingPath.startsWith('"')) {
+        const int endQuote = existingPath.indexOf('"', 1);
+        if (endQuote > 1) {
+            existingPath = existingPath.mid(1, endQuote - 1);
+        }
+    }
+
+    const QFileInfo existingInfo(existingPath);
+    const QFileInfo desiredInfo(desiredPath);
+
+    const bool missingTarget = existingPath.isEmpty() || !existingInfo.exists();
+    const bool sameCanonicalTarget = existingInfo.exists() &&
+        !existingInfo.canonicalFilePath().isEmpty() &&
+        existingInfo.canonicalFilePath().compare(desiredInfo.canonicalFilePath(), Qt::CaseInsensitive) == 0;
+
+    if (missingTarget || sameCanonicalTarget) {
+        bootSettings.setValue("ExplorerSelector", desiredValue);
     }
 #endif
 }

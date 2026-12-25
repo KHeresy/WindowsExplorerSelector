@@ -120,17 +120,17 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="260"/>
+        <location filename="../main.cpp" line="282"/>
         <source>Explorer Selector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="263"/>
+        <location filename="../main.cpp" line="285"/>
         <source>Settings...</source>
         <translation>設定...</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="280"/>
+        <location filename="../main.cpp" line="302"/>
         <source>Exit</source>
         <translation>終了</translation>
     </message>
@@ -149,7 +149,7 @@
     </message>
     <message>
         <location filename="../SettingsDialog.ui" line="26"/>
-        <location filename="../SettingsDialog.cpp" line="19"/>
+        <location filename="../SettingsDialog.cpp" line="20"/>
         <source>Explorer Selector %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -209,29 +209,29 @@
         <translation>バージョン情報</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="42"/>
+        <location filename="../SettingsDialog.cpp" line="43"/>
         <source>System Default</source>
         <translation>システムデフォルト</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="126"/>
+        <location filename="../SettingsDialog.cpp" line="127"/>
         <source>Language Changed</source>
         <translation>言語が変更されました</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="127"/>
+        <location filename="../SettingsDialog.cpp" line="128"/>
         <source>Language change requires a restart to take effect.
 Do you want to restart now?</source>
         <translation>言語の変更を反映するには再起動が必要です。
 今すぐ再起動しますか？</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="144"/>
+        <location filename="../SettingsDialog.cpp" line="145"/>
         <source>History Cleared</source>
         <translation>履歴を消去しました</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="144"/>
+        <location filename="../SettingsDialog.cpp" line="145"/>
         <source>Search history has been cleared.</source>
         <translation>検索履歴が消去されました。</translation>
     </message>

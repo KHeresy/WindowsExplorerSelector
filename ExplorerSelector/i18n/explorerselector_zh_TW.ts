@@ -128,17 +128,17 @@
         <translation type="vanished">Explorer Finder</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="260"/>
+        <location filename="../main.cpp" line="282"/>
         <source>Explorer Selector</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="263"/>
+        <location filename="../main.cpp" line="285"/>
         <source>Settings...</source>
         <translation>設定...</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="280"/>
+        <location filename="../main.cpp" line="302"/>
         <source>Exit</source>
         <translation>離開</translation>
     </message>
@@ -192,7 +192,7 @@
     </message>
     <message>
         <location filename="../SettingsDialog.ui" line="26"/>
-        <location filename="../SettingsDialog.cpp" line="19"/>
+        <location filename="../SettingsDialog.cpp" line="20"/>
         <source>Explorer Selector %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -221,7 +221,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="42"/>
+        <location filename="../SettingsDialog.cpp" line="43"/>
         <source>System Default</source>
         <translation>系統預設</translation>
     </message>
@@ -230,12 +230,12 @@
         <translation type="vanished">繁體中文</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="126"/>
+        <location filename="../SettingsDialog.cpp" line="127"/>
         <source>Language Changed</source>
         <translation>語言已變更</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="127"/>
+        <location filename="../SettingsDialog.cpp" line="128"/>
         <source>Language change requires a restart to take effect.
 Do you want to restart now?</source>
         <translation>變更語言需要重新啟動才能生效。
@@ -246,12 +246,12 @@ Do you want to restart now?</source>
         <translation type="vanished">請重新啟動應用程式以套用語言變更。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="144"/>
+        <location filename="../SettingsDialog.cpp" line="145"/>
         <source>History Cleared</source>
         <translation>歷史已清除</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="144"/>
+        <location filename="../SettingsDialog.cpp" line="145"/>
         <source>Search history has been cleared.</source>
         <translation>搜尋歷史紀錄已清除。</translation>
     </message>

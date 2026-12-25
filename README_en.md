@@ -1,9 +1,9 @@
 # Windows Explorer Selector
 
-Version: 0.3.0
+Version: 0.4.0
 
 > [!CAUTION]
-> **⚠️ Caution: The code, documentation, and icons in this project were generated with assistance from Gemini and GPT 5.6.**  
+> **⚠️ Caution: The code, documentation, and icons in this project were generated with assistance from Gemini and GPT.**  
 > Users should assess the safety risks themselves; the author does not guarantee the absolute correctness or security of the code.
 
 This is a Windows Explorer enhancement tool that provides real-time search and file selection directly within the native Explorer window.
@@ -58,6 +58,13 @@ This is a Windows Explorer enhancement tool that provides real-time search and f
 ## Scoop Releases
 
 After a valid `v*.*.*` tag passes the build, GitHub Actions publishes the Release and updates the existing `bucket/explorer-selector.json` manifest in HeresyApps (version, download URL, and SHA256). Create this manifest in HeresyApps before the first release. This cross-repository update requires a `HERESYAPPS_TOKEN` repository secret containing a fine-grained personal access token with write access to `KHeresy/HeresyApps` contents.
+
+> **Update Note**: Because Scoop checks for running processes and skips the update before invoking the `pre_uninstall` hook by default, please right-click the system tray icon on the taskbar and select **Exit** to close the app first, or exit it via `--exit` (supported since `0.4.0`) before updating:
+>
+> ```powershell
+> & "$env:USERPROFILE\scoop\apps\explorer-selector\current\ExplorerSelector.exe" --exit
+> scoop update explorer-selector
+> ```
 
 ## Manual Installation (Optional)
 
