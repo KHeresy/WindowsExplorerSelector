@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- Switched the search result list to a custom `QStyledItemDelegate` with a checkbox before each file name that mirrors the item's selection state (clicking toggles the item without clearing other selections).
+- Displayed native file and folder icons in the result list while storing full paths and directory metadata.
+- Added hover action buttons on the right side of each row: Cut and Copy, plus Paste into folder for directories.
+- Implemented Windows Explorer-compatible clipboard formats (`CF_HDROP` and `Preferred DropEffect`) with dimmed visual feedback for cut items.
+- Implemented paste operations via Windows `IFileOperation` with undo support (`FOF_ALLOWUNDO`), self/subfolder paste guards, and automatic list updates after moves.
+- Added list-scoped shortcuts (`Ctrl+C`, `Ctrl+X`, `Ctrl+V` scoped to `listResults` so the search box is unaffected) and a right-click context menu.
+
+### Fixed
+
+- Fixed unreadable file names and button icons in selected rows under Qt 6's `windows11` style, and increased left padding so checkboxes do not touch the selection accent bar.
+
 ## [0.2.3] - 2026-12-13
 
 ### Changed

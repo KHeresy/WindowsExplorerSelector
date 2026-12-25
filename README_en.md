@@ -1,6 +1,6 @@
 # Windows Explorer Selector
 
-Version: 0.2.3
+Version: 0.3.0
 
 > [!CAUTION]
 > **⚠️ Caution: The code, documentation, and icons in this project were generated with assistance from Gemini and GPT 5.6.**  
@@ -23,8 +23,13 @@ This is a Windows Explorer enhancement tool that provides real-time search and f
     *   The main program's resident mode, hotkey search, and file selection work without the plugin.
 *   **Advanced Search and Selection**:
     *   **Bidirectional Linking**: Double-click a search result to select it in Explorer; click "Select in Explorer" to batch select all highlighted items.
-    *   **Multi-select Support**: Supports Select All, Invert Selection, and Clear All.
+    *   **Multi-select Support**: Supports Select All, Invert Selection, and Clear All, with a checkbox before each item mirroring its selection state (clicking toggles it independently).
     *   **Auto Select All (Default)**: Can be configured to automatically select all results after a search.
+*   **Direct File Operations in the List**:
+    *   **Icons and Hover Buttons**: Displays native file and folder icons. Hovering over a row shows Cut and Copy buttons on the right, plus a "Paste into folder" button for directories.
+    *   **Explorer Clipboard Interoperability**: Uses standard clipboard formats (`CF_HDROP` and `Preferred DropEffect`) so you can cut, copy, and paste seamlessly between the list and Windows Explorer.
+    *   **Safe Paste Operations**: Executes copy/move via Windows `IFileOperation`, with undo support and guards against pasting into itself or a subfolder.
+    *   **Shortcuts and Context Menu**: Supports `Ctrl+C`, `Ctrl+X`, and `Ctrl+V` scoped to the result list (without affecting the search box) as well as a right-click context menu.
 *   **Personalization**:
     *   **Multi-language**: Supports switching between English and Traditional Chinese (requires restart).
     *   **Auto-start**: Supports running automatically at Windows logon.

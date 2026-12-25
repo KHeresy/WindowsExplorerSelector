@@ -2,17 +2,55 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ja_JP">
 <context>
+    <name>FileItemDelegate</name>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="176"/>
+        <source>Cut</source>
+        <translation>切り取り</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="178"/>
+        <source>Copy</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="180"/>
+        <source>Paste into folder</source>
+        <translation>フォルダに貼り付け</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="180"/>
+        <source>Paste into folder (clipboard empty)</source>
+        <translation>フォルダに貼り付け（クリップボードが空です）</translation>
+    </message>
+</context>
+<context>
     <name>QExplorerFinder</name>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="80"/>
-        <location filename="../QExplorerFinder.cpp" line="83"/>
+        <location filename="../QExplorerFinder.cpp" line="532"/>
+        <location filename="../QExplorerFinder.cpp" line="535"/>
         <source>Searching...</source>
         <translation>検索中...</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="188"/>
+        <location filename="../QExplorerFinder.cpp" line="649"/>
         <source>Found: %1 | Selected: %2</source>
         <translation>見つかった項目: %1 | 選択済み: %2</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="936"/>
+        <source>Cut</source>
+        <translation>切り取り</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="940"/>
+        <source>Copy</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="946"/>
+        <source>Paste into folder</source>
+        <translation>フォルダに貼り付け</translation>
     </message>
 </context>
 <context>
@@ -27,6 +65,11 @@
         <location filename="../QExplorerFinder.ui" line="64"/>
         <source>Search</source>
         <translation>検索</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.ui" line="88"/>
+        <source>Found: 0 | Selected: 0</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../QExplorerFinder.ui" line="115"/>
@@ -59,6 +102,16 @@
         <translation>デフォルトで全選択</translation>
     </message>
     <message>
+        <location filename="../QExplorerFinder.ui" line="14"/>
+        <source>Explorer Selector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.ui" line="20"/>
+        <source>Debug</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../QExplorerFinder.ui" line="167"/>
         <source>Select in Explorer</source>
         <translation>エクスプローラーで選択</translation>
@@ -67,17 +120,22 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="310"/>
+        <location filename="../main.cpp" line="260"/>
+        <source>Explorer Selector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../main.cpp" line="263"/>
         <source>Settings...</source>
         <translation>設定...</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="327"/>
+        <location filename="../main.cpp" line="280"/>
         <source>Exit</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="34"/>
+        <location filename="../main.cpp" line="36"/>
         <source>Finding in: </source>
         <translation>検索場所: </translation>
     </message>
@@ -88,6 +146,17 @@
         <location filename="../SettingsDialog.ui" line="14"/>
         <source>Settings</source>
         <translation>設定</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.ui" line="26"/>
+        <location filename="../SettingsDialog.cpp" line="19"/>
+        <source>Explorer Selector %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.ui" line="33"/>
+        <source>&lt;a href=&quot;https://github.com/KHeresy/WindowsExplorerFinder&quot;&gt;https://github.com/KHeresy/WindowsExplorerFinder&lt;/a&gt;</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../SettingsDialog.ui" line="43"/>
@@ -140,29 +209,29 @@
         <translation>バージョン情報</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="40"/>
+        <location filename="../SettingsDialog.cpp" line="42"/>
         <source>System Default</source>
         <translation>システムデフォルト</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="124"/>
+        <location filename="../SettingsDialog.cpp" line="126"/>
         <source>Language Changed</source>
         <translation>言語が変更されました</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="125"/>
+        <location filename="../SettingsDialog.cpp" line="127"/>
         <source>Language change requires a restart to take effect.
 Do you want to restart now?</source>
         <translation>言語の変更を反映するには再起動が必要です。
 今すぐ再起動しますか？</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="142"/>
+        <location filename="../SettingsDialog.cpp" line="144"/>
         <source>History Cleared</source>
         <translation>履歴を消去しました</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="142"/>
+        <location filename="../SettingsDialog.cpp" line="144"/>
         <source>Search history has been cleared.</source>
         <translation>検索履歴が消去されました。</translation>
     </message>

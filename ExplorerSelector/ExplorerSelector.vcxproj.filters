@@ -66,5 +66,8 @@
     <QtTranslation Include="i18n\explorerselector_zh_TW.ts">
       <Filter>Translation Files</Filter>
     </QtTranslation>
+    <QtTranslation Include="i18n\explorerselector_ja.ts">
+      <Filter>Translation Files</Filter>
+    </QtTranslation>
   </ItemGroup>
 </Project>

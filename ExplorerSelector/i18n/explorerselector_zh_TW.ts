@@ -2,17 +2,55 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_TW">
 <context>
-    <name>QExplorerFinder</name>
+    <name>FileItemDelegate</name>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="88"/>
-        <location filename="../QExplorerFinder.cpp" line="91"/>
-        <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <location filename="../QExplorerFinder.cpp" line="176"/>
+        <source>Cut</source>
+        <translation>剪下</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="196"/>
+        <location filename="../QExplorerFinder.cpp" line="178"/>
+        <source>Copy</source>
+        <translation>複製</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="180"/>
+        <source>Paste into folder</source>
+        <translation>貼上至此資料夾</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="180"/>
+        <source>Paste into folder (clipboard empty)</source>
+        <translation>貼上至此資料夾（剪貼簿為空）</translation>
+    </message>
+</context>
+<context>
+    <name>QExplorerFinder</name>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="532"/>
+        <location filename="../QExplorerFinder.cpp" line="535"/>
+        <source>Searching...</source>
+        <translation>搜尋中...</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="649"/>
         <source>Found: %1 | Selected: %2</source>
         <translation>找到: %1 | 已選: %2</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="936"/>
+        <source>Cut</source>
+        <translation>剪下</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="940"/>
+        <source>Copy</source>
+        <translation>複製</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="946"/>
+        <source>Paste into folder</source>
+        <translation>貼上至此資料夾</translation>
     </message>
 </context>
 <context>

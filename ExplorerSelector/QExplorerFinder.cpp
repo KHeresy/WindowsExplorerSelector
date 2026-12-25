@@ -1,12 +1,21 @@
 #include "QExplorerFinder.h"
 #include <QApplication>
+#include <QClipboard>
 #include <QDir>
+#include <QFileIconProvider>
+#include <QFileInfo>
+#include <QMenu>
+#include <QMimeData>
+#include <QMouseEvent>
+#include <QPainter>
 #include <QStringList>
 #include <QDebug>
 #include <QSettings>
 #include <QKeyEvent>
 #include <QShortcut>
 #include <QTimer>
+#include <QToolTip>
+#include <QUrl>
 #include <windows.h>
 #include <shlobj.h>
 #include <shlwapi.h>
@@ -20,12 +29,447 @@ using namespace Microsoft::WRL;
 #pragma comment(lib, "shlwapi.lib")
 #pragma comment(lib, "user32.lib")
 
+namespace {
+
+constexpr const char* kPreferredDropEffectMime = "application/x-qt-windows-mime;value=\"Preferred DropEffect\"";
+
+void drawButtonIcon(QPainter* painter, const QRect& rect, FileItemDelegate::HitPart part, const QColor& color)
+{
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    QPen pen(color, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    painter->setPen(pen);
+    painter->setBrush(Qt::NoBrush);
+
+    const QPointF c = QRectF(rect).center();
+
+    if (part == FileItemDelegate::HitPart::CutButton) {
+        // Scissors icon
+        painter->drawEllipse(QPointF(c.x() - 3.6, c.y() + 3.2), 2.1, 2.1);
+        painter->drawEllipse(QPointF(c.x() + 3.6, c.y() + 3.2), 2.1, 2.1);
+        painter->drawLine(QPointF(c.x() - 2.3, c.y() + 1.5), QPointF(c.x() + 3.8, c.y() - 5.0));
+        painter->drawLine(QPointF(c.x() + 2.3, c.y() + 1.5), QPointF(c.x() - 3.8, c.y() - 5.0));
+    } else if (part == FileItemDelegate::HitPart::CopyButton) {
+        // Two overlapping sheets icon
+        QRectF backRect(c.x() - 4.8, c.y() - 5.2, 6.8, 8.2);
+        QRectF frontRect(c.x() - 2.0, c.y() - 2.8, 6.8, 8.2);
+        painter->drawRoundedRect(backRect, 1.0, 1.0);
+        painter->setBrush(painter->background());
+        painter->drawRoundedRect(frontRect, 1.0, 1.0);
+    } else if (part == FileItemDelegate::HitPart::PasteButton) {
+        // Clipboard icon
+        QRectF boardRect(c.x() - 4.5, c.y() - 3.8, 9.0, 9.2);
+        QRectF clipRect(c.x() - 2.2, c.y() - 5.4, 4.4, 2.6);
+        painter->drawRoundedRect(boardRect, 1.2, 1.2);
+        painter->drawRoundedRect(clipRect, 0.8, 0.8);
+        painter->drawLine(QPointF(c.x() - 2.2, c.y() + 0.5), QPointF(c.x() + 2.2, c.y() + 0.5));
+        painter->drawLine(QPointF(c.x() - 2.2, c.y() + 3.0), QPointF(c.x() + 1.2, c.y() + 3.0));
+    }
+
+    painter->restore();
+}
+
+} // namespace
+
+// ============================================================================
+// FileItemDelegate
+// ============================================================================
+
+FileItemDelegate::FileItemDelegate(QListWidget* view, QObject* parent)
+    : QStyledItemDelegate(parent)
+    , m_view(view)
+{
+    if (m_view && m_view->viewport()) {
+        m_view->setMouseTracking(true);
+        m_view->viewport()->setMouseTracking(true);
+        m_view->viewport()->installEventFilter(this);
+    }
+}
+
+void FileItemDelegate::setClipboardHasFiles(bool hasFiles)
+{
+    if (m_clipboardHasFiles != hasFiles) {
+        m_clipboardHasFiles = hasFiles;
+        if (m_view && m_view->viewport()) {
+            m_view->viewport()->update();
+        }
+    }
+}
+
+FileItemDelegate::RowLayout FileItemDelegate::computeLayout(const QRect& rect, bool isDir) const
+{
+    RowLayout layout;
+    const int paddingX = 10;
+    const int gap = 6;
+    const int cbSize = 16;
+    const int iconSize = 18;
+    const int btnSize = 22;
+    const int btnGap = 3;
+
+    const int midY = rect.top() + rect.height() / 2;
+
+    int left = rect.left() + paddingX;
+    layout.checkboxRect = QRect(left, midY - cbSize / 2, cbSize, cbSize);
+    left += cbSize + gap;
+
+    layout.iconRect = QRect(left, midY - iconSize / 2, iconSize, iconSize);
+    left += iconSize + gap;
+
+    int right = rect.right() - paddingX;
+    layout.hasPaste = isDir;
+    if (isDir) {
+        layout.pasteRect = QRect(right - btnSize, midY - btnSize / 2, btnSize, btnSize);
+        right -= btnSize + btnGap;
+    }
+
+    layout.copyRect = QRect(right - btnSize, midY - btnSize / 2, btnSize, btnSize);
+    right -= btnSize + btnGap;
+
+    layout.cutRect = QRect(right - btnSize, midY - btnSize / 2, btnSize, btnSize);
+    right -= btnSize + gap;
+
+    layout.textRect = QRect(left, rect.top(), qMax(0, right - left), rect.height());
+    return layout;
+}
+
+FileItemDelegate::HitPart FileItemDelegate::hitTest(const QModelIndex& index, const QRect& itemRect, const QPoint& pos) const
+{
+    if (!index.isValid() || index.data(RoleIsPlaceholder).toBool()) {
+        return HitPart::None;
+    }
+
+    const bool isDir = index.data(RoleIsDir).toBool();
+    const RowLayout layout = computeLayout(itemRect, isDir);
+
+    // Slightly expand checkbox hit target for easier clicking
+    if (layout.checkboxRect.adjusted(-3, -3, 3, 3).contains(pos)) {
+        return HitPart::Checkbox;
+    }
+    if (layout.cutRect.contains(pos)) {
+        return HitPart::CutButton;
+    }
+    if (layout.copyRect.contains(pos)) {
+        return HitPart::CopyButton;
+    }
+    if (layout.hasPaste && layout.pasteRect.contains(pos)) {
+        return HitPart::PasteButton;
+    }
+    return HitPart::None;
+}
+
+void FileItemDelegate::updateHover(const QPoint& pos)
+{
+    if (!m_view) return;
+
+    QModelIndex index = m_view->indexAt(pos);
+    HitPart part = HitPart::None;
+    if (index.isValid()) {
+        part = hitTest(index, m_view->visualRect(index), pos);
+    }
+
+    if (index != m_hoveredIndex || part != m_hoveredPart) {
+        m_hoveredIndex = index;
+        m_hoveredPart = part;
+        m_view->viewport()->update();
+
+        if (part == HitPart::CutButton) {
+            QToolTip::showText(m_view->viewport()->mapToGlobal(pos), tr("Cut"), m_view->viewport());
+        } else if (part == HitPart::CopyButton) {
+            QToolTip::showText(m_view->viewport()->mapToGlobal(pos), tr("Copy"), m_view->viewport());
+        } else if (part == HitPart::PasteButton) {
+            QString tip = m_clipboardHasFiles ? tr("Paste into folder") : tr("Paste into folder (clipboard empty)");
+            QToolTip::showText(m_view->viewport()->mapToGlobal(pos), tip, m_view->viewport());
+        } else {
+            QToolTip::hideText();
+        }
+    }
+}
+
+void FileItemDelegate::clearHover()
+{
+    if (m_hoveredIndex.isValid() || m_hoveredPart != HitPart::None) {
+        m_hoveredIndex = QPersistentModelIndex();
+        m_hoveredPart = HitPart::None;
+        if (m_view && m_view->viewport()) {
+            m_view->viewport()->update();
+        }
+    }
+    QToolTip::hideText();
+}
+
+bool FileItemDelegate::eventFilter(QObject* obj, QEvent* event)
+{
+    if (!m_view || obj != m_view->viewport()) {
+        return QStyledItemDelegate::eventFilter(obj, event);
+    }
+
+    switch (event->type()) {
+    case QEvent::MouseMove: {
+        auto* me = static_cast<QMouseEvent*>(event);
+        updateHover(me->pos());
+        break;
+    }
+    case QEvent::Leave:
+        clearHover();
+        break;
+    case QEvent::MouseButtonPress: {
+        auto* me = static_cast<QMouseEvent*>(event);
+        if (me->button() == Qt::LeftButton) {
+            QModelIndex index = m_view->indexAt(me->pos());
+            if (index.isValid()) {
+                HitPart part = hitTest(index, m_view->visualRect(index), me->pos());
+                if (part == HitPart::Checkbox) {
+                    if (auto* selModel = m_view->selectionModel()) {
+                        selModel->select(index, QItemSelectionModel::Toggle);
+                        selModel->setCurrentIndex(index, QItemSelectionModel::NoUpdate);
+                    }
+                    m_pressedIndex = index;
+                    m_pressedPart = part;
+                    m_view->setFocus();
+                    return true;
+                }
+                if (part == HitPart::CutButton || part == HitPart::CopyButton || part == HitPart::PasteButton) {
+                    if (part == HitPart::PasteButton && !m_clipboardHasFiles) {
+                        return true;
+                    }
+                    m_pressedIndex = index;
+                    m_pressedPart = part;
+                    m_view->viewport()->update();
+                    return true;
+                }
+            }
+        }
+        break;
+    }
+    case QEvent::MouseButtonRelease: {
+        auto* me = static_cast<QMouseEvent*>(event);
+        if (me->button() == Qt::LeftButton && m_pressedPart != HitPart::None) {
+            const QPersistentModelIndex pressedIdx = m_pressedIndex;
+            const HitPart pressedPart = m_pressedPart;
+            m_pressedIndex = QPersistentModelIndex();
+            m_pressedPart = HitPart::None;
+
+            QModelIndex relIndex = m_view->indexAt(me->pos());
+            HitPart relPart = relIndex.isValid() ? hitTest(relIndex, m_view->visualRect(relIndex), me->pos()) : HitPart::None;
+
+            if (pressedIdx.isValid() && relIndex == pressedIdx && relPart == pressedPart) {
+                if (pressedPart == HitPart::CutButton) {
+                    emit cutRequested(pressedIdx);
+                } else if (pressedPart == HitPart::CopyButton) {
+                    emit copyRequested(pressedIdx);
+                } else if (pressedPart == HitPart::PasteButton && m_clipboardHasFiles) {
+                    emit pasteRequested(pressedIdx);
+                }
+            }
+            m_view->viewport()->update();
+            return true;
+        }
+        break;
+    }
+    case QEvent::MouseButtonDblClick: {
+        auto* me = static_cast<QMouseEvent*>(event);
+        if (me->button() == Qt::LeftButton) {
+            QModelIndex index = m_view->indexAt(me->pos());
+            if (index.isValid() && hitTest(index, m_view->visualRect(index), me->pos()) != HitPart::None) {
+                return true;
+            }
+        }
+        break;
+    }
+    default:
+        break;
+    }
+
+    return QStyledItemDelegate::eventFilter(obj, event);
+}
+
+QSize FileItemDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    QSize s = QStyledItemDelegate::sizeHint(option, index);
+    const int minH = qMax(28, option.fontMetrics.height() + 10);
+    s.setHeight(qMax(s.height(), minH));
+    return s;
+}
+
+void FileItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    if (index.data(RoleIsPlaceholder).toBool()) {
+        QStyledItemDelegate::paint(painter, option, index);
+        return;
+    }
+
+    QStyleOptionViewItem opt = option;
+    initStyleOption(&opt, index);
+
+    QStyle* style = opt.widget ? opt.widget->style() : QApplication::style();
+
+    // Draw background (selection / hover highlight / focus) without text or icon
+    const bool isSelected = (opt.state & QStyle::State_Selected) != 0;
+    const bool isRowHovered = (index == m_hoveredIndex) || ((opt.state & QStyle::State_MouseOver) != 0);
+
+    opt.text.clear();
+    opt.icon = QIcon();
+    style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+
+    const bool isDir = index.data(RoleIsDir).toBool();
+    const bool isCut = index.data(RoleIsCut).toBool();
+    const RowLayout layout = computeLayout(opt.rect, isDir);
+
+    // 1. Checkbox reflecting selection state
+    QStyleOptionButton cbOpt;
+    cbOpt.rect = layout.checkboxRect;
+    cbOpt.state = QStyle::State_Enabled | (isSelected ? QStyle::State_On : QStyle::State_Off);
+    if (index == m_hoveredIndex && m_hoveredPart == HitPart::Checkbox) {
+        cbOpt.state |= QStyle::State_MouseOver;
+    }
+    style->drawPrimitive(QStyle::PE_IndicatorCheckBox, &cbOpt, painter, opt.widget);
+
+    // 2. File / Folder icon (dimmed if cut)
+    painter->save();
+    if (isCut) {
+        painter->setOpacity(0.40);
+    }
+
+    QIcon itemIcon = index.data(Qt::DecorationRole).value<QIcon>();
+    if (!itemIcon.isNull()) {
+        itemIcon.paint(painter, layout.iconRect, Qt::AlignCenter, isSelected ? QIcon::Selected : QIcon::Normal);
+    }
+
+    // 3. Filename (elided when row is narrow or buttons are shown)
+    const QString text = index.data(Qt::DisplayRole).toString();
+    QRect textDrawRect = layout.textRect;
+    if (!isRowHovered) {
+        // Reserve space for the small cut indicator when the item is cut
+        textDrawRect.setRight(isCut ? layout.copyRect.right() - 24 : opt.rect.right() - 8);
+    }
+
+    const bool isWin11Style = style->objectName().compare(QStringLiteral("windows11"), Qt::CaseInsensitive) == 0;
+    const QPalette::ColorRole textRole = (isSelected && !isWin11Style) ? QPalette::HighlightedText : QPalette::Text;
+    const QColor textColor = opt.palette.color(textRole);
+    painter->setPen(textColor);
+    QFont drawFont = opt.font;
+    if (isCut) {
+        drawFont.setItalic(true);
+    }
+    painter->setFont(drawFont);
+    const QString elided = QFontMetrics(drawFont).elidedText(text, Qt::ElideMiddle, textDrawRect.width());
+    painter->drawText(textDrawRect, Qt::AlignVCenter | Qt::AlignLeft, elided);
+    painter->restore();
+
+    // Subtle persistent scissors badge on cut rows when not hovered
+    if (isCut && !isRowHovered) {
+        const QRect badgeRect(opt.rect.right() - 30, opt.rect.top() + (opt.rect.height() - 20) / 2, 20, 20);
+        QColor badgeColor = textColor;
+        badgeColor.setAlpha(150);
+        drawButtonIcon(painter, badgeRect, HitPart::CutButton, badgeColor);
+    }
+
+    // 4. Right-side action buttons (shown on hover)
+    if (isRowHovered) {
+        auto drawBtn = [&](const QRect& btnRect, HitPart part, bool enabled) {
+            const bool isBtnHover = (index == m_hoveredIndex && m_hoveredPart == part);
+            const bool isBtnPress = (index == m_pressedIndex && m_pressedPart == part);
+
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+
+            QColor bg = Qt::transparent;
+            QColor border = Qt::transparent;
+            if (enabled) {
+                QColor tint = textColor;
+                if (isBtnPress) {
+                    tint.setAlpha(46);
+                } else if (isBtnHover) {
+                    tint.setAlpha(28);
+                } else {
+                    tint.setAlpha(14);
+                }
+                bg = tint;
+                border = textColor;
+                border.setAlpha(42);
+            }
+
+            painter->setBrush(bg);
+            painter->setPen(QPen(border, 1.0));
+            painter->drawRoundedRect(QRectF(btnRect).adjusted(0.5, 0.5, -0.5, -0.5), 4.0, 4.0);
+
+            QColor iconColor = textColor;
+            if (!enabled) {
+                iconColor.setAlpha(90);
+            }
+            const QColor baseColor = (isSelected && !isWin11Style)
+                ? opt.palette.color(QPalette::Highlight)
+                : opt.palette.color(QPalette::Base);
+            painter->setBackground(bg.alpha() > 0 ? QBrush(bg) : QBrush(baseColor));
+            drawButtonIcon(painter, btnRect, part, iconColor);
+            painter->restore();
+        };
+
+        drawBtn(layout.cutRect, HitPart::CutButton, true);
+        drawBtn(layout.copyRect, HitPart::CopyButton, true);
+        if (layout.hasPaste) {
+            drawBtn(layout.pasteRect, HitPart::PasteButton, m_clipboardHasFiles);
+        }
+    }
+}
+
+// ============================================================================
+// QExplorerFinder
+// ============================================================================
+
 QExplorerFinder::QExplorerFinder(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::QExplorerFinderClass())
 {
     ui->setupUi(this);
     ui->listResults->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    ui->listResults->setContextMenuPolicy(Qt::CustomContextMenu);
+
+    m_itemDelegate = new FileItemDelegate(ui->listResults, this);
+    ui->listResults->setItemDelegate(m_itemDelegate);
+    m_itemDelegate->setClipboardHasFiles(clipboardHasFileUrls());
+
+    connect(m_itemDelegate, &FileItemDelegate::cutRequested, this, [this](const QModelIndex& index) {
+        const QString path = index.data(FileItemDelegate::RoleFullPath).toString();
+        if (!path.isEmpty()) {
+            copyPathsToClipboard(QStringList() << path, true);
+        }
+    });
+    connect(m_itemDelegate, &FileItemDelegate::copyRequested, this, [this](const QModelIndex& index) {
+        const QString path = index.data(FileItemDelegate::RoleFullPath).toString();
+        if (!path.isEmpty()) {
+            copyPathsToClipboard(QStringList() << path, false);
+        }
+    });
+    connect(m_itemDelegate, &FileItemDelegate::pasteRequested, this, [this](const QModelIndex& index) {
+        if (index.data(FileItemDelegate::RoleIsDir).toBool()) {
+            const QString folderPath = index.data(FileItemDelegate::RoleFullPath).toString();
+            if (!folderPath.isEmpty()) {
+                pasteToFolder(folderPath);
+            }
+        }
+    });
+
+    connect(ui->listResults, &QListWidget::customContextMenuRequested, this, &QExplorerFinder::onListContextMenu);
+    connect(QApplication::clipboard(), &QClipboard::dataChanged, this, &QExplorerFinder::onClipboardDataChanged);
+
+    // Shortcuts scoped strictly to listResults so lineEditSearch keeps native Ctrl+C/X/V
+    auto* copyShortcut = new QShortcut(QKeySequence::Copy, ui->listResults);
+    copyShortcut->setContext(Qt::WidgetShortcut);
+    connect(copyShortcut, &QShortcut::activated, this, [this]() { copySelectedItems(false); });
+
+    auto* cutShortcut = new QShortcut(QKeySequence::Cut, ui->listResults);
+    cutShortcut->setContext(Qt::WidgetShortcut);
+    connect(cutShortcut, &QShortcut::activated, this, [this]() { copySelectedItems(true); });
+
+    auto* pasteShortcut = new QShortcut(QKeySequence::Paste, ui->listResults);
+    pasteShortcut->setContext(Qt::WidgetShortcut);
+    connect(pasteShortcut, &QShortcut::activated, this, [this]() {
+        auto selected = ui->listResults->selectedItems();
+        if (selected.size() == 1 && selected.first()->data(FileItemDelegate::RoleIsDir).toBool()) {
+            pasteToFolder(selected.first()->data(FileItemDelegate::RoleFullPath).toString());
+        }
+    });
 
     setWindowIcon(QIcon(":/QExplorerFinder/app_icon.png"));
 
@@ -91,17 +535,26 @@ void QExplorerFinder::on_btnSearch_clicked()
     QListWidgetItem *item = new QListWidgetItem(tr("Searching..."));
     item->setTextAlignment(Qt::AlignCenter);
     item->setForeground(Qt::gray);
+    item->setData(FileItemDelegate::RoleIsPlaceholder, true);
     ui->listResults->addItem(item);
     ui->listResults->setEnabled(false);
     
     QApplication::processEvents();
 
     QDir dir(m_targetPath);
-    QStringList files = dir.entryList(QStringList() << searchPattern, QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
-    
+    QFileInfoList entries = dir.entryInfoList(QStringList() << searchPattern, QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
+    QFileIconProvider iconProvider;
+
     ui->listResults->setEnabled(true);
     ui->listResults->clear();
-    ui->listResults->addItems(files);
+    for (const QFileInfo& info : entries) {
+        QString fullPath = QDir::toNativeSeparators(info.absoluteFilePath());
+        auto* listItem = new QListWidgetItem(iconProvider.icon(info), info.fileName());
+        listItem->setData(FileItemDelegate::RoleFullPath, fullPath);
+        listItem->setData(FileItemDelegate::RoleIsDir, info.isDir());
+        listItem->setData(FileItemDelegate::RoleIsCut, m_cutPaths.contains(fullPath.toLower()));
+        ui->listResults->addItem(listItem);
+    }
     
     if (ui->chkDefaultSelectAll->isChecked()) {
         ui->listResults->selectAll();
@@ -457,5 +910,256 @@ void QExplorerFinder::onCheckExplorerWindow()
 
     if (!found) {
         close();
+    }
+}
+
+void QExplorerFinder::onListContextMenu(const QPoint& pos)
+{
+    QListWidgetItem* clickedItem = ui->listResults->itemAt(pos);
+    if (clickedItem && clickedItem->data(FileItemDelegate::RoleIsPlaceholder).toBool()) {
+        return;
+    }
+
+    if (clickedItem && !clickedItem->isSelected()) {
+        ui->listResults->clearSelection();
+        clickedItem->setSelected(true);
+        ui->listResults->setCurrentItem(clickedItem);
+    }
+
+    const auto selected = ui->listResults->selectedItems();
+    const bool hasSelection = !selected.isEmpty();
+    const bool canPaste = (selected.size() == 1)
+        && selected.first()->data(FileItemDelegate::RoleIsDir).toBool()
+        && clipboardHasFileUrls();
+
+    QMenu menu(this);
+    QAction* actCut = menu.addAction(tr("Cut"));
+    actCut->setShortcut(QKeySequence::Cut);
+    actCut->setEnabled(hasSelection);
+
+    QAction* actCopy = menu.addAction(tr("Copy"));
+    actCopy->setShortcut(QKeySequence::Copy);
+    actCopy->setEnabled(hasSelection);
+
+    menu.addSeparator();
+
+    QAction* actPaste = menu.addAction(tr("Paste into folder"));
+    actPaste->setShortcut(QKeySequence::Paste);
+    actPaste->setEnabled(canPaste);
+
+    QAction* chosen = menu.exec(ui->listResults->viewport()->mapToGlobal(pos));
+    if (chosen == actCut) {
+        copySelectedItems(true);
+    } else if (chosen == actCopy) {
+        copySelectedItems(false);
+    } else if (chosen == actPaste && canPaste) {
+        pasteToFolder(selected.first()->data(FileItemDelegate::RoleFullPath).toString());
+    }
+}
+
+void QExplorerFinder::onClipboardDataChanged()
+{
+    syncCutPathsFromClipboard();
+    updateClipboardState();
+}
+
+void QExplorerFinder::syncCutPathsFromClipboard()
+{
+    bool isMove = false;
+    const QStringList paths = getClipboardFilePaths(&isMove);
+    QSet<QString> newCutPaths;
+    if (isMove) {
+        for (const QString& p : paths) {
+            newCutPaths.insert(QDir::toNativeSeparators(p).toLower());
+        }
+    }
+    if (newCutPaths != m_cutPaths) {
+        m_cutPaths = newCutPaths;
+        refreshCutMarks();
+    }
+}
+
+void QExplorerFinder::copySelectedItems(bool isCut)
+{
+    QStringList paths;
+    const auto selected = ui->listResults->selectedItems();
+    for (QListWidgetItem* item : selected) {
+        if (item->data(FileItemDelegate::RoleIsPlaceholder).toBool()) continue;
+        const QString fullPath = item->data(FileItemDelegate::RoleFullPath).toString();
+        if (!fullPath.isEmpty()) {
+            paths << fullPath;
+        }
+    }
+    if (!paths.isEmpty()) {
+        copyPathsToClipboard(paths, isCut);
+    }
+}
+
+void QExplorerFinder::copyPathsToClipboard(const QStringList& paths, bool isCut)
+{
+    if (paths.isEmpty()) return;
+
+    QList<QUrl> urls;
+    urls.reserve(paths.size());
+    QSet<QString> newCutPaths;
+    for (const QString& p : paths) {
+        const QString nativePath = QDir::toNativeSeparators(p);
+        urls << QUrl::fromLocalFile(nativePath);
+        if (isCut) {
+            newCutPaths.insert(nativePath.toLower());
+        }
+    }
+
+    auto* mimeData = new QMimeData();
+    mimeData->setUrls(urls);
+
+    DWORD effect = isCut ? DROPEFFECT_MOVE : DROPEFFECT_COPY;
+    QByteArray effectBytes(reinterpret_cast<const char*>(&effect), sizeof(effect));
+    mimeData->setData(QString::fromLatin1(kPreferredDropEffectMime), effectBytes);
+
+    QApplication::clipboard()->setMimeData(mimeData);
+
+    m_cutPaths = newCutPaths;
+    refreshCutMarks();
+    updateClipboardState();
+}
+
+void QExplorerFinder::refreshCutMarks()
+{
+    for (int i = 0; i < ui->listResults->count(); ++i) {
+        QListWidgetItem* item = ui->listResults->item(i);
+        const QString fullPath = item->data(FileItemDelegate::RoleFullPath).toString();
+        item->setData(FileItemDelegate::RoleIsCut, !fullPath.isEmpty() && m_cutPaths.contains(fullPath.toLower()));
+    }
+    ui->listResults->viewport()->update();
+}
+
+void QExplorerFinder::updateClipboardState()
+{
+    if (m_itemDelegate) {
+        m_itemDelegate->setClipboardHasFiles(clipboardHasFileUrls());
+    }
+}
+
+bool QExplorerFinder::clipboardHasFileUrls() const
+{
+    const QMimeData* mime = QApplication::clipboard()->mimeData();
+    if (!mime || !mime->hasUrls()) return false;
+    for (const QUrl& url : mime->urls()) {
+        if (url.isLocalFile() && !url.toLocalFile().isEmpty()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+QStringList QExplorerFinder::getClipboardFilePaths(bool* outIsMove) const
+{
+    QStringList paths;
+    if (outIsMove) *outIsMove = false;
+
+    const QMimeData* mime = QApplication::clipboard()->mimeData();
+    if (!mime || !mime->hasUrls()) return paths;
+
+    for (const QUrl& url : mime->urls()) {
+        if (url.isLocalFile()) {
+            const QString local = QDir::toNativeSeparators(url.toLocalFile());
+            if (!local.isEmpty()) {
+                paths << local;
+            }
+        }
+    }
+
+    if (outIsMove) {
+        const QByteArray effectData = mime->data(QString::fromLatin1(kPreferredDropEffectMime));
+        if (effectData.size() >= static_cast<int>(sizeof(DWORD))) {
+            DWORD effect = 0;
+            memcpy(&effect, effectData.constData(), sizeof(DWORD));
+            *outIsMove = (effect & DROPEFFECT_MOVE) != 0;
+        }
+    }
+
+    return paths;
+}
+
+void QExplorerFinder::pasteToFolder(const QString& targetFolder)
+{
+    const QString destDir = QDir::toNativeSeparators(targetFolder);
+    if (!QFileInfo(destDir).isDir()) return;
+
+    bool isMove = false;
+    const QStringList srcPaths = getClipboardFilePaths(&isMove);
+    if (srcPaths.isEmpty()) return;
+
+    // Prevent pasting a folder into itself or one of its subfolders
+    const QString destLower = destDir.toLower();
+    QStringList validPaths;
+    for (const QString& src : srcPaths) {
+        const QString srcLower = QDir::toNativeSeparators(src).toLower();
+        if (destLower == srcLower || destLower.startsWith(srcLower + "\\")) {
+            continue;
+        }
+        validPaths << QDir::toNativeSeparators(src);
+    }
+    if (validPaths.isEmpty()) return;
+
+    HRESULT hrInit = CoInitialize(NULL);
+    bool succeeded = false;
+    BOOL aborted = FALSE;
+
+    ComPtr<IFileOperation> pFileOp;
+    HRESULT hr = CoCreateInstance(CLSID_FileOperation, nullptr, CLSCTX_ALL, IID_PPV_ARGS(&pFileOp));
+    if (SUCCEEDED(hr) && pFileOp) {
+        pFileOp->SetOperationFlags(FOF_ALLOWUNDO | FOF_NOCONFIRMMKDIR);
+        pFileOp->SetOwnerWindow(reinterpret_cast<HWND>(winId()));
+
+        ComPtr<IShellItem> pDestItem;
+        hr = SHCreateItemFromParsingName(destDir.toStdWString().c_str(), nullptr, IID_PPV_ARGS(&pDestItem));
+        if (SUCCEEDED(hr) && pDestItem) {
+            int queued = 0;
+            for (const QString& src : validPaths) {
+                ComPtr<IShellItem> pSrcItem;
+                if (SUCCEEDED(SHCreateItemFromParsingName(src.toStdWString().c_str(), nullptr, IID_PPV_ARGS(&pSrcItem))) && pSrcItem) {
+                    HRESULT hrOp = isMove
+                        ? pFileOp->MoveItem(pSrcItem.Get(), pDestItem.Get(), nullptr, nullptr)
+                        : pFileOp->CopyItem(pSrcItem.Get(), pDestItem.Get(), nullptr, nullptr);
+                    if (SUCCEEDED(hrOp)) {
+                        ++queued;
+                    }
+                }
+            }
+
+            if (queued > 0) {
+                hr = pFileOp->PerformOperations();
+                pFileOp->GetAnyOperationsAborted(&aborted);
+                succeeded = SUCCEEDED(hr) && !aborted;
+            }
+        }
+    }
+
+    if (SUCCEEDED(hrInit)) {
+        CoUninitialize();
+    }
+
+    if (isMove && succeeded) {
+        QApplication::clipboard()->clear();
+        m_cutPaths.clear();
+
+        QSet<QString> movedLower;
+        for (const QString& src : validPaths) {
+            movedLower.insert(src.toLower());
+        }
+
+        for (int i = ui->listResults->count() - 1; i >= 0; --i) {
+            QListWidgetItem* item = ui->listResults->item(i);
+            const QString fullPath = item->data(FileItemDelegate::RoleFullPath).toString();
+            if (movedLower.contains(fullPath.toLower())) {
+                delete ui->listResults->takeItem(i);
+            }
+        }
+
+        refreshCutMarks();
+        updateClipboardState();
+        updateStatusLabel();
     }
 }
