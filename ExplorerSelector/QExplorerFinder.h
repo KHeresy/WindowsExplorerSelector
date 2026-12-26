@@ -10,6 +10,7 @@ QT_BEGIN_NAMESPACE
 namespace Ui { class QExplorerFinderClass; };
 QT_END_NAMESPACE
 
+class QLabel;
 class QListWidget;
 
 class FileItemDelegate : public QStyledItemDelegate
@@ -107,10 +108,12 @@ private:
     QString m_targetPath;
     QTimer* m_checkTimer;
     FileItemDelegate* m_itemDelegate = nullptr;
+    QLabel* m_clipboardStatusLabel = nullptr;
     QSet<QString> m_cutPaths;
     
     void selectFiles(const QStringList& files);
     void updateStatusLabel();
+    void showStatusMessage(const QString& message, int timeoutMs = 4000);
     void loadHistory();
     void saveHistory(const QString& text);
     void copyPathsToClipboard(const QStringList& paths, bool isCut);

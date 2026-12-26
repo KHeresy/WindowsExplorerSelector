@@ -38,11 +38,22 @@
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="btnAboutQt">
-        <property name="text">
-         <string>About Qt</string>
-        </property>
-       </widget>
+       <layout class="QHBoxLayout" name="horizontalLayout_aboutButtons">
+        <item>
+         <widget class="QPushButton" name="btnAboutQt">
+          <property name="text">
+           <string>About Qt</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnCheckUpdate">
+          <property name="text">
+           <string>Check for Updates (Scoop)</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </item>
      </layout>
     </widget>

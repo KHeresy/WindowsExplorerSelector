@@ -6,6 +6,8 @@
 
 - 新增 `--exit` 命令列參數，透過既有本機 IPC（`ExplorerSelectorServer`）要求常駐中的程式優雅退出；若程式未執行則直接結束且不啟動新實體，方便 Scoop 更新與移除流程自動關閉程式。
 - 新增 `SettingsDialog::resolveStableExecutablePath()` 與 `SettingsDialog::syncAutoStartPath()`，在 Scoop 等 `current` Junction 安裝結構下自動將開機自動啟動路徑正規化為 `current\ExplorerSelector.exe`，並在啟動時自動修復已失效或仍指向舊版目錄的註冊表路徑（非 Scoop 環境維持原本路徑）。
+- 搜尋視窗底部新增 `QStatusBar` 狀態列：左側顯示搜尋、檔案總管選取與複製／剪下／貼上（進行中、完成、取消、失敗與目標防護）等即時操作狀態，右側常駐顯示目前剪貼簿檔案數量與模式（複製／剪下／空）。
+- 設定視窗新增「透過 Scoop 檢查更新」功能：非同步比對遠端 Scoop bucket 版本資訊；若為 Scoop 安裝且有新版本，可關閉主程式並於獨立 PowerShell 進度視窗執行 `scoop update` 後自動從 `current` 路徑重啟；若為非 Scoop 安裝，則提供開啟 GitHub Releases 頁面下載。
 
 ### Changed
 

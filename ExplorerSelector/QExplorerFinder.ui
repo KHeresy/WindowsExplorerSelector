@@ -170,6 +170,9 @@
      </item>
     </layout>
    </item>
+   <item>
+    <widget class="QStatusBar" name="statusBar"/>
+   </item>
   </layout>
  </widget>
  <layoutdefault spacing="6" margin="11"/>

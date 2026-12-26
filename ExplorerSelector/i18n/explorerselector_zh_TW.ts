@@ -4,22 +4,22 @@
 <context>
     <name>FileItemDelegate</name>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="176"/>
+        <location filename="../QExplorerFinder.cpp" line="177"/>
         <source>Cut</source>
         <translation>剪下</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="178"/>
+        <location filename="../QExplorerFinder.cpp" line="179"/>
         <source>Copy</source>
         <translation>複製</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="180"/>
+        <location filename="../QExplorerFinder.cpp" line="181"/>
         <source>Paste into folder</source>
         <translation>貼上至此資料夾</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="180"/>
+        <location filename="../QExplorerFinder.cpp" line="181"/>
         <source>Paste into folder (clipboard empty)</source>
         <translation>貼上至此資料夾（剪貼簿為空）</translation>
     </message>
@@ -27,30 +27,112 @@
 <context>
     <name>QExplorerFinder</name>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="532"/>
-        <location filename="../QExplorerFinder.cpp" line="535"/>
+        <location filename="../QExplorerFinder.cpp" line="434"/>
+        <source>Ready</source>
+        <translation>就緒</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="537"/>
+        <location filename="../QExplorerFinder.cpp" line="538"/>
+        <location filename="../QExplorerFinder.cpp" line="541"/>
         <source>Searching...</source>
         <translation>搜尋中...</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="649"/>
+        <location filename="../QExplorerFinder.cpp" line="577"/>
+        <source>Found %1 item(s)</source>
+        <translation>找到 %1 個項目</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="590"/>
+        <location filename="../QExplorerFinder.cpp" line="606"/>
+        <source>Selected %1 item(s) in Explorer</source>
+        <translation>已在檔案總管選取 %1 個項目</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="658"/>
         <source>Found: %1 | Selected: %2</source>
         <translation>找到: %1 | 已選: %2</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="936"/>
+        <location filename="../QExplorerFinder.cpp" line="952"/>
         <source>Cut</source>
         <translation>剪下</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="940"/>
+        <location filename="../QExplorerFinder.cpp" line="956"/>
         <source>Copy</source>
         <translation>複製</translation>
     </message>
     <message>
-        <location filename="../QExplorerFinder.cpp" line="946"/>
+        <location filename="../QExplorerFinder.cpp" line="962"/>
         <source>Paste into folder</source>
         <translation>貼上至此資料夾</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1042"/>
+        <source>Cut %1 item(s) to clipboard</source>
+        <translation>已剪下 %1 個項目至剪貼簿</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1043"/>
+        <source>Copied %1 item(s) to clipboard</source>
+        <translation>已複製 %1 個項目至剪貼簿</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1069"/>
+        <source>Clipboard: %1 item(s) (Cut)</source>
+        <translation>剪貼簿：%1 個項目（剪下）</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1070"/>
+        <source>Clipboard: %1 item(s) (Copy)</source>
+        <translation>剪貼簿：%1 個項目（複製）</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1072"/>
+        <source>Clipboard: Empty</source>
+        <translation>剪貼簿：空</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1126"/>
+        <source>Clipboard has no files to paste</source>
+        <translation>剪貼簿中沒有可貼上的檔案</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1141"/>
+        <source>Cannot paste into itself or a subfolder</source>
+        <translation>無法貼上至自身或子資料夾</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1146"/>
+        <source>Moving %1 item(s)...</source>
+        <translation>正在移動 %1 個項目...</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1147"/>
+        <source>Copying %1 item(s)...</source>
+        <translation>正在複製 %1 個項目...</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1211"/>
+        <source>Paste cancelled</source>
+        <translation>已取消貼上</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1213"/>
+        <source>Paste failed</source>
+        <translation>貼上失敗</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1215"/>
+        <source>Moved %1 item(s) to %2</source>
+        <translation>已將 %1 個項目移動至 %2</translation>
+    </message>
+    <message>
+        <location filename="../QExplorerFinder.cpp" line="1217"/>
+        <source>Copied %1 item(s) to %2</source>
+        <translation>已將 %1 個項目複製至 %2</translation>
     </message>
 </context>
 <context>
@@ -156,53 +238,59 @@
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="43"/>
+        <location filename="../SettingsDialog.ui" line="45"/>
         <source>About Qt</source>
         <translation>關於 Qt</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="53"/>
+        <location filename="../SettingsDialog.ui" line="52"/>
+        <location filename="../SettingsDialog.cpp" line="207"/>
+        <source>Check for Updates (Scoop)</source>
+        <translation>透過 Scoop 檢查更新</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.ui" line="64"/>
         <source>Global Hotkey</source>
         <translation>全域快速鍵</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="62"/>
+        <location filename="../SettingsDialog.ui" line="73"/>
         <source>Shortcut:</source>
         <translation>快速鍵:</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="111"/>
+        <location filename="../SettingsDialog.ui" line="122"/>
         <source>Language</source>
         <translation>語言</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="117"/>
+        <location filename="../SettingsDialog.ui" line="128"/>
         <source>Interface Language:</source>
         <translation>介面語言:</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="130"/>
+        <location filename="../SettingsDialog.ui" line="141"/>
         <source>Start ExplorerFinder when I log in to Windows</source>
         <translation>登入 Windows 時自動啟動</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="75"/>
+        <location filename="../SettingsDialog.ui" line="86"/>
         <source>Search History</source>
         <translation>搜尋歷史</translation>
     </message>
     <message>
         <location filename="../SettingsDialog.ui" line="26"/>
-        <location filename="../SettingsDialog.cpp" line="20"/>
+        <location filename="../SettingsDialog.cpp" line="30"/>
         <source>Explorer Selector %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="81"/>
+        <location filename="../SettingsDialog.ui" line="92"/>
         <source>Max History Size:</source>
         <translation>最大紀錄數量:</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.ui" line="101"/>
+        <location filename="../SettingsDialog.ui" line="112"/>
         <source>Clear History</source>
         <translation>清除歷史</translation>
     </message>
@@ -221,7 +309,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="43"/>
+        <location filename="../SettingsDialog.cpp" line="53"/>
         <source>System Default</source>
         <translation>系統預設</translation>
     </message>
@@ -230,28 +318,97 @@
         <translation type="vanished">繁體中文</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="127"/>
+        <location filename="../SettingsDialog.cpp" line="140"/>
         <source>Language Changed</source>
         <translation>語言已變更</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="128"/>
+        <location filename="../SettingsDialog.cpp" line="141"/>
         <source>Language change requires a restart to take effect.
 Do you want to restart now?</source>
         <translation>變更語言需要重新啟動才能生效。
 您想要現在重新啟動嗎？</translation>
     </message>
     <message>
+        <location filename="../SettingsDialog.cpp" line="195"/>
+        <source>Checking...</source>
+        <translation>檢查中...</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="210"/>
+        <location filename="../SettingsDialog.cpp" line="221"/>
+        <source>Update Check Failed</source>
+        <translation>檢查更新失敗</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="211"/>
+        <source>Could not check for updates:
+%1</source>
+        <translation>無法檢查更新：
+%1</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="222"/>
+        <source>Invalid update manifest received.</source>
+        <translation>收到的更新資訊格式無效。</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="231"/>
+        <source>No Updates Available</source>
+        <translation>目前沒有可用更新</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="232"/>
+        <source>You are already using the latest version (%1).</source>
+        <translation>您目前已使用最新版本（%1）。</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="237"/>
+        <location filename="../SettingsDialog.cpp" line="247"/>
+        <source>Update Available</source>
+        <translation>有可用更新</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="238"/>
+        <source>A new version %1 is available (current: %2).
+
+Open the GitHub Releases page to download it?</source>
+        <translation>有新版本 %1 可用（目前版本：%2）。
+
+是否開啟 GitHub Releases 頁面下載？</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="248"/>
+        <source>A new version %1 is available (current: %2).
+
+Close Explorer Selector and update via Scoop now?
+The application will restart automatically after updating.</source>
+        <translation>有新版本 %1 可用（目前版本：%2）。
+
+是否立即關閉 Explorer Selector 並透過 Scoop 更新？
+更新完成後程式將會自動重新啟動。</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="254"/>
+        <source>Update Failed</source>
+        <translation>更新失敗</translation>
+    </message>
+    <message>
+        <location filename="../SettingsDialog.cpp" line="255"/>
+        <source>Failed to start the Scoop update script.</source>
+        <translation>無法啟動 Scoop 更新腳本。</translation>
+    </message>
+    <message>
         <source>Please restart the application for the language change to take effect.</source>
         <translation type="vanished">請重新啟動應用程式以套用語言變更。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="145"/>
+        <location filename="../SettingsDialog.cpp" line="158"/>
         <source>History Cleared</source>
         <translation>歷史已清除</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="145"/>
+        <location filename="../SettingsDialog.cpp" line="158"/>
         <source>Search history has been cleared.</source>
         <translation>搜尋歷史紀錄已清除。</translation>
     </message>

@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFileIconProvider>
 #include <QFileInfo>
+#include <QLabel>
 #include <QMenu>
 #include <QMimeData>
 #include <QMouseEvent>
@@ -427,7 +428,11 @@ QExplorerFinder::QExplorerFinder(QWidget *parent)
 
     m_itemDelegate = new FileItemDelegate(ui->listResults, this);
     ui->listResults->setItemDelegate(m_itemDelegate);
-    m_itemDelegate->setClipboardHasFiles(clipboardHasFileUrls());
+
+    m_clipboardStatusLabel = new QLabel(this);
+    ui->statusBar->addPermanentWidget(m_clipboardStatusLabel);
+    showStatusMessage(tr("Ready"), 0);
+    updateClipboardState();
 
     connect(m_itemDelegate, &FileItemDelegate::cutRequested, this, [this](const QModelIndex& index) {
         const QString path = index.data(FileItemDelegate::RoleFullPath).toString();
@@ -530,6 +535,7 @@ void QExplorerFinder::on_btnSearch_clicked()
     searchPattern.replace("[", "[[]");
 
     ui->lblStatus->setText(tr("Searching..."));
+    showStatusMessage(tr("Searching..."), 0);
     
     ui->listResults->clear();
     QListWidgetItem *item = new QListWidgetItem(tr("Searching..."));
@@ -568,6 +574,7 @@ void QExplorerFinder::on_btnSearch_clicked()
     }
     
     updateStatusLabel();
+    showStatusMessage(tr("Found %1 item(s)").arg(ui->listResults->count()));
 }
 
 void QExplorerFinder::on_btnSelectAll_clicked()
@@ -580,6 +587,7 @@ void QExplorerFinder::on_btnSelectAll_clicked()
     }
     if (!files.isEmpty()) {
         selectFiles(files);
+        showStatusMessage(tr("Selected %1 item(s) in Explorer").arg(files.count()));
         if (ui->chkCloseAfterSelect->isChecked()) {
             close();
         }
@@ -595,6 +603,7 @@ void QExplorerFinder::on_listResults_itemDoubleClicked(QListWidgetItem *item)
 {
     if (item) {
         selectFiles(QStringList() << item->text());
+        showStatusMessage(tr("Selected %1 item(s) in Explorer").arg(1));
         if (ui->chkCloseAfterSelect->isChecked()) {
             close();
         }
@@ -647,6 +656,13 @@ void QExplorerFinder::updateStatusLabel()
     int total = ui->listResults->count();
     int selected = ui->listResults->selectedItems().count();
     ui->lblStatus->setText(tr("Found: %1 | Selected: %2").arg(total).arg(selected));
+}
+
+void QExplorerFinder::showStatusMessage(const QString& message, int timeoutMs)
+{
+    if (ui->statusBar) {
+        ui->statusBar->showMessage(message, timeoutMs);
+    }
 }
 
 // Helper to get Folder Object from WebBrowser
@@ -1022,6 +1038,9 @@ void QExplorerFinder::copyPathsToClipboard(const QStringList& paths, bool isCut)
     m_cutPaths = newCutPaths;
     refreshCutMarks();
     updateClipboardState();
+    showStatusMessage(isCut
+        ? tr("Cut %1 item(s) to clipboard").arg(paths.size())
+        : tr("Copied %1 item(s) to clipboard").arg(paths.size()));
 }
 
 void QExplorerFinder::refreshCutMarks()
@@ -1036,8 +1055,22 @@ void QExplorerFinder::refreshCutMarks()
 
 void QExplorerFinder::updateClipboardState()
 {
+    bool isMove = false;
+    const QStringList clipPaths = getClipboardFilePaths(&isMove);
+    const bool hasFiles = !clipPaths.isEmpty();
+
     if (m_itemDelegate) {
-        m_itemDelegate->setClipboardHasFiles(clipboardHasFileUrls());
+        m_itemDelegate->setClipboardHasFiles(hasFiles);
+    }
+
+    if (m_clipboardStatusLabel) {
+        if (hasFiles) {
+            m_clipboardStatusLabel->setText(isMove
+                ? tr("Clipboard: %1 item(s) (Cut)").arg(clipPaths.size())
+                : tr("Clipboard: %1 item(s) (Copy)").arg(clipPaths.size()));
+        } else {
+            m_clipboardStatusLabel->setText(tr("Clipboard: Empty"));
+        }
     }
 }
 
@@ -1089,7 +1122,10 @@ void QExplorerFinder::pasteToFolder(const QString& targetFolder)
 
     bool isMove = false;
     const QStringList srcPaths = getClipboardFilePaths(&isMove);
-    if (srcPaths.isEmpty()) return;
+    if (srcPaths.isEmpty()) {
+        showStatusMessage(tr("Clipboard has no files to paste"));
+        return;
+    }
 
     // Prevent pasting a folder into itself or one of its subfolders
     const QString destLower = destDir.toLower();
@@ -1101,7 +1137,14 @@ void QExplorerFinder::pasteToFolder(const QString& targetFolder)
         }
         validPaths << QDir::toNativeSeparators(src);
     }
-    if (validPaths.isEmpty()) return;
+    if (validPaths.isEmpty()) {
+        showStatusMessage(tr("Cannot paste into itself or a subfolder"));
+        return;
+    }
+
+    showStatusMessage(isMove
+        ? tr("Moving %1 item(s)...").arg(validPaths.size())
+        : tr("Copying %1 item(s)...").arg(validPaths.size()), 0);
 
     HRESULT hrInit = CoInitialize(NULL);
     bool succeeded = false;
@@ -1161,5 +1204,16 @@ void QExplorerFinder::pasteToFolder(const QString& targetFolder)
         refreshCutMarks();
         updateClipboardState();
         updateStatusLabel();
+    }
+
+    const QString destName = QFileInfo(destDir).fileName().isEmpty() ? destDir : QFileInfo(destDir).fileName();
+    if (aborted) {
+        showStatusMessage(tr("Paste cancelled"));
+    } else if (!succeeded) {
+        showStatusMessage(tr("Paste failed"));
+    } else if (isMove) {
+        showStatusMessage(tr("Moved %1 item(s) to %2").arg(validPaths.size()).arg(destName));
+    } else {
+        showStatusMessage(tr("Copied %1 item(s) to %2").arg(validPaths.size()).arg(destName));
     }
 }

@@ -6,6 +6,8 @@
 
 - Added the `--exit` command-line flag to request a graceful exit from the running instance via the existing local IPC (`ExplorerSelectorServer`); exits immediately without launching a new instance if not running, enabling automated shutdown during Scoop update and uninstall hooks.
 - Added `SettingsDialog::resolveStableExecutablePath()` and `SettingsDialog::syncAutoStartPath()` to normalize the auto-start executable path to `current\ExplorerSelector.exe` when running under a Scoop-style `current` junction layout, and automatically repair stale or version-pinned registry entries on startup while leaving non-Scoop installations unchanged.
+- Added a bottom `QStatusBar` to the search window: the left side displays transient operation status for search, Explorer selection, and copy/cut/paste (in-progress, completed, cancelled, failed, and self/subfolder guards), while the right side persistently shows the current clipboard file count and mode (Copy/Cut/Empty).
+- Added a "Check for Updates (Scoop)" button in the Settings dialog that asynchronously compares against the remote Scoop bucket manifest: for Scoop installations, it closes the app, runs `scoop update` in a visible PowerShell progress window, and automatically restarts from the `current` path; for non-Scoop installations, it prompts to open the GitHub Releases page.
 
 ### Changed
 
