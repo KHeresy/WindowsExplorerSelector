@@ -231,7 +231,7 @@
     </message>
     <message>
         <location filename="../SettingsDialog.ui" line="26"/>
-        <location filename="../SettingsDialog.cpp" line="33"/>
+        <location filename="../SettingsDialog.cpp" line="34"/>
         <source>Explorer Selector %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -247,8 +247,8 @@
     </message>
     <message>
         <location filename="../SettingsDialog.ui" line="52"/>
-        <location filename="../SettingsDialog.cpp" line="248"/>
-        <location filename="../SettingsDialog.cpp" line="276"/>
+        <location filename="../SettingsDialog.cpp" line="249"/>
+        <location filename="../SettingsDialog.cpp" line="277"/>
         <source>Check for Updates (Scoop)</source>
         <translation>更新を確認 (Scoop)</translation>
     </message>
@@ -298,118 +298,118 @@
         <translation>バージョン情報</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="56"/>
+        <location filename="../SettingsDialog.cpp" line="57"/>
         <source>System Default</source>
         <translation>システムデフォルト</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="158"/>
+        <location filename="../SettingsDialog.cpp" line="159"/>
         <source>Language Changed</source>
         <translation>言語が変更されました</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="159"/>
+        <location filename="../SettingsDialog.cpp" line="160"/>
         <source>Language change requires a restart to take effect.
 Do you want to restart now?</source>
         <translation>言語の変更を反映するには再起動が必要です。
 今すぐ再起動しますか？</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="176"/>
+        <location filename="../SettingsDialog.cpp" line="177"/>
         <source>History Cleared</source>
         <translation>履歴を消去しました</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="176"/>
+        <location filename="../SettingsDialog.cpp" line="177"/>
         <source>Search history has been cleared.</source>
         <translation>検索履歴が消去されました。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="396"/>
+        <location filename="../SettingsDialog.cpp" line="397"/>
         <source>Checking...</source>
         <translation>確認中...</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="358"/>
-        <location filename="../SettingsDialog.cpp" line="378"/>
-        <location filename="../SettingsDialog.cpp" line="411"/>
-        <location filename="../SettingsDialog.cpp" line="422"/>
+        <location filename="../SettingsDialog.cpp" line="359"/>
+        <location filename="../SettingsDialog.cpp" line="379"/>
+        <location filename="../SettingsDialog.cpp" line="412"/>
+        <location filename="../SettingsDialog.cpp" line="423"/>
         <source>Update Check Failed</source>
         <translation>更新の確認に失敗しました</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="249"/>
+        <location filename="../SettingsDialog.cpp" line="250"/>
         <source>Do you want to run &quot;scoop update&quot; to refresh Scoop buckets before checking for updates?</source>
         <translation>更新を確認する前に、&quot;scoop update&quot; を実行して Scoop bucket を更新しますか？</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="252"/>
+        <location filename="../SettingsDialog.cpp" line="253"/>
         <source>Don&apos;t ask again</source>
         <translation>今後は確認しない</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="277"/>
+        <location filename="../SettingsDialog.cpp" line="278"/>
         <source>Check for Updates</source>
         <translation>更新を確認</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="287"/>
+        <location filename="../SettingsDialog.cpp" line="288"/>
         <source>Updating Scoop...</source>
         <translation>Scoop を更新中...</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="304"/>
+        <location filename="../SettingsDialog.cpp" line="305"/>
         <source>Updating Scoop buckets, please wait...</source>
         <translation>Scoop bucket を更新しています。しばらくお待ちください...</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="304"/>
+        <location filename="../SettingsDialog.cpp" line="305"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="305"/>
+        <location filename="../SettingsDialog.cpp" line="306"/>
         <source>Updating Scoop</source>
         <translation>Scoop を更新中</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="359"/>
-        <location filename="../SettingsDialog.cpp" line="379"/>
+        <location filename="../SettingsDialog.cpp" line="360"/>
+        <location filename="../SettingsDialog.cpp" line="380"/>
         <source>Failed to run &quot;scoop update&quot;:
 %1</source>
         <translation>&quot;scoop update&quot; の実行に失敗しました:
 %1</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="412"/>
+        <location filename="../SettingsDialog.cpp" line="413"/>
         <source>Could not check for updates:
 %1</source>
         <translation>更新を確認できませんでした:
 %1</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="423"/>
+        <location filename="../SettingsDialog.cpp" line="424"/>
         <source>Invalid update manifest received.</source>
         <translation>無効な更新マニフェストを受信しました。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="432"/>
+        <location filename="../SettingsDialog.cpp" line="433"/>
         <source>No Updates Available</source>
         <translation>利用可能な更新はありません</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="433"/>
+        <location filename="../SettingsDialog.cpp" line="434"/>
         <source>You are already using the latest version (%1).</source>
         <translation>すでに最新バージョン（%1）を使用しています。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="438"/>
-        <location filename="../SettingsDialog.cpp" line="448"/>
+        <location filename="../SettingsDialog.cpp" line="439"/>
+        <location filename="../SettingsDialog.cpp" line="449"/>
         <source>Update Available</source>
         <translation>利用可能な更新があります</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="439"/>
+        <location filename="../SettingsDialog.cpp" line="440"/>
         <source>A new version %1 is available (current: %2).
 
 Open the GitHub Releases page to download it?</source>
@@ -418,7 +418,7 @@ Open the GitHub Releases page to download it?</source>
 GitHub Releases ページを開いてダウンロードしますか？</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="449"/>
+        <location filename="../SettingsDialog.cpp" line="450"/>
         <source>A new version %1 is available (current: %2).
 
 Close Explorer Selector and update via Scoop now?
@@ -429,12 +429,12 @@ Explorer Selector を終了して Scoop で今すぐ更新しますか？
 更新完了後に自動的に再起動されます。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="455"/>
+        <location filename="../SettingsDialog.cpp" line="456"/>
         <source>Update Failed</source>
         <translation>更新に失敗しました</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="456"/>
+        <location filename="../SettingsDialog.cpp" line="457"/>
         <source>Failed to start the Scoop update script.</source>
         <translation>Scoop 更新スクリプトを起動できませんでした。</translation>
     </message>

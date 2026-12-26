@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2] - 2026-12-26
+
+### Fixed
+
+- Fixed the PowerShell progress window not appearing during Scoop updates by launching the updater script with `ShellExecuteW(..., SW_SHOWNORMAL)` on Windows.
+
 ## [0.4.1] - 2026-12-26
 
 ### Added

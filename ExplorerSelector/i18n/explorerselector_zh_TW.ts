@@ -244,8 +244,8 @@
     </message>
     <message>
         <location filename="../SettingsDialog.ui" line="52"/>
-        <location filename="../SettingsDialog.cpp" line="248"/>
-        <location filename="../SettingsDialog.cpp" line="276"/>
+        <location filename="../SettingsDialog.cpp" line="249"/>
+        <location filename="../SettingsDialog.cpp" line="277"/>
         <source>Check for Updates (Scoop)</source>
         <translation>透過 Scoop 檢查更新</translation>
     </message>
@@ -281,7 +281,7 @@
     </message>
     <message>
         <location filename="../SettingsDialog.ui" line="26"/>
-        <location filename="../SettingsDialog.cpp" line="33"/>
+        <location filename="../SettingsDialog.cpp" line="34"/>
         <source>Explorer Selector %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -310,7 +310,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="56"/>
+        <location filename="../SettingsDialog.cpp" line="57"/>
         <source>System Default</source>
         <translation>系統預設</translation>
     </message>
@@ -319,103 +319,103 @@
         <translation type="vanished">繁體中文</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="158"/>
+        <location filename="../SettingsDialog.cpp" line="159"/>
         <source>Language Changed</source>
         <translation>語言已變更</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="159"/>
+        <location filename="../SettingsDialog.cpp" line="160"/>
         <source>Language change requires a restart to take effect.
 Do you want to restart now?</source>
         <translation>變更語言需要重新啟動才能生效。
 您想要現在重新啟動嗎？</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="396"/>
+        <location filename="../SettingsDialog.cpp" line="397"/>
         <source>Checking...</source>
         <translation>檢查中...</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="358"/>
-        <location filename="../SettingsDialog.cpp" line="378"/>
-        <location filename="../SettingsDialog.cpp" line="411"/>
-        <location filename="../SettingsDialog.cpp" line="422"/>
+        <location filename="../SettingsDialog.cpp" line="359"/>
+        <location filename="../SettingsDialog.cpp" line="379"/>
+        <location filename="../SettingsDialog.cpp" line="412"/>
+        <location filename="../SettingsDialog.cpp" line="423"/>
         <source>Update Check Failed</source>
         <translation>檢查更新失敗</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="249"/>
+        <location filename="../SettingsDialog.cpp" line="250"/>
         <source>Do you want to run &quot;scoop update&quot; to refresh Scoop buckets before checking for updates?</source>
         <translation>在檢查更新前，是否要先執行 &quot;scoop update&quot; 以更新 Scoop buckets？</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="252"/>
+        <location filename="../SettingsDialog.cpp" line="253"/>
         <source>Don&apos;t ask again</source>
         <translation>以後不詢問</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="277"/>
+        <location filename="../SettingsDialog.cpp" line="278"/>
         <source>Check for Updates</source>
         <translation>檢查更新</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="287"/>
+        <location filename="../SettingsDialog.cpp" line="288"/>
         <source>Updating Scoop...</source>
         <translation>正在更新 Scoop...</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="304"/>
+        <location filename="../SettingsDialog.cpp" line="305"/>
         <source>Updating Scoop buckets, please wait...</source>
         <translation>正在更新 Scoop buckets，請稍候...</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="304"/>
+        <location filename="../SettingsDialog.cpp" line="305"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="305"/>
+        <location filename="../SettingsDialog.cpp" line="306"/>
         <source>Updating Scoop</source>
         <translation>正在更新 Scoop</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="359"/>
-        <location filename="../SettingsDialog.cpp" line="379"/>
+        <location filename="../SettingsDialog.cpp" line="360"/>
+        <location filename="../SettingsDialog.cpp" line="380"/>
         <source>Failed to run &quot;scoop update&quot;:
 %1</source>
         <translation>執行 &quot;scoop update&quot; 失敗：
 %1</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="412"/>
+        <location filename="../SettingsDialog.cpp" line="413"/>
         <source>Could not check for updates:
 %1</source>
         <translation>無法檢查更新：
 %1</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="423"/>
+        <location filename="../SettingsDialog.cpp" line="424"/>
         <source>Invalid update manifest received.</source>
         <translation>收到的更新資訊格式無效。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="432"/>
+        <location filename="../SettingsDialog.cpp" line="433"/>
         <source>No Updates Available</source>
         <translation>目前沒有可用更新</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="433"/>
+        <location filename="../SettingsDialog.cpp" line="434"/>
         <source>You are already using the latest version (%1).</source>
         <translation>您目前已使用最新版本（%1）。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="438"/>
-        <location filename="../SettingsDialog.cpp" line="448"/>
+        <location filename="../SettingsDialog.cpp" line="439"/>
+        <location filename="../SettingsDialog.cpp" line="449"/>
         <source>Update Available</source>
         <translation>有可用更新</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="439"/>
+        <location filename="../SettingsDialog.cpp" line="440"/>
         <source>A new version %1 is available (current: %2).
 
 Open the GitHub Releases page to download it?</source>
@@ -424,7 +424,7 @@ Open the GitHub Releases page to download it?</source>
 是否開啟 GitHub Releases 頁面下載？</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="449"/>
+        <location filename="../SettingsDialog.cpp" line="450"/>
         <source>A new version %1 is available (current: %2).
 
 Close Explorer Selector and update via Scoop now?
@@ -435,12 +435,12 @@ The application will restart automatically after updating.</source>
 更新完成後程式將會自動重新啟動。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="455"/>
+        <location filename="../SettingsDialog.cpp" line="456"/>
         <source>Update Failed</source>
         <translation>更新失敗</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="456"/>
+        <location filename="../SettingsDialog.cpp" line="457"/>
         <source>Failed to start the Scoop update script.</source>
         <translation>無法啟動 Scoop 更新腳本。</translation>
     </message>
@@ -449,12 +449,12 @@ The application will restart automatically after updating.</source>
         <translation type="vanished">請重新啟動應用程式以套用語言變更。</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="176"/>
+        <location filename="../SettingsDialog.cpp" line="177"/>
         <source>History Cleared</source>
         <translation>歷史已清除</translation>
     </message>
     <message>
-        <location filename="../SettingsDialog.cpp" line="176"/>
+        <location filename="../SettingsDialog.cpp" line="177"/>
         <source>Search history has been cleared.</source>
         <translation>搜尋歷史紀錄已清除。</translation>
     </message>

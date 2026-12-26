@@ -23,6 +23,7 @@
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include <shellapi.h>
 #endif
 
 SettingsDialog::SettingsDialog(QWidget *parent)
@@ -526,6 +527,21 @@ bool SettingsDialog::launchScoopUpdater(bool skipScoopUpdate) const
            "}\n";
     scriptFile.close();
 
+#ifdef Q_OS_WIN
+    const QString params = QStringLiteral("-NoProfile -ExecutionPolicy Bypass -File \"%1\" -OldPid %2 -CurrentExe \"%3\"")
+        .arg(scriptPath,
+             QString::number(QCoreApplication::applicationPid()),
+             resolveStableExecutablePath());
+    HINSTANCE result = ShellExecuteW(
+        nullptr,
+        L"open",
+        L"powershell.exe",
+        reinterpret_cast<LPCWSTR>(params.utf16()),
+        nullptr,
+        SW_SHOWNORMAL
+    );
+    return reinterpret_cast<intptr_t>(result) > 32;
+#else
     const QStringList args = {
         QStringLiteral("-NoProfile"),
         QStringLiteral("-ExecutionPolicy"), QStringLiteral("Bypass"),
@@ -535,6 +551,7 @@ bool SettingsDialog::launchScoopUpdater(bool skipScoopUpdate) const
     };
 
     return QProcess::startDetached(QStringLiteral("powershell.exe"), args);
+#endif
 }
 
 void SettingsDialog::applyAutoStart(bool enable)

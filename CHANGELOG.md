@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2] - 2026-12-26
+
+### Fixed
+
+- 修正執行 Scoop 更新時 PowerShell 進度視窗未顯示的問題：Windows 平台改用 `ShellExecuteW(..., SW_SHOWNORMAL)` 啟動更新腳本，確保更新期間能看到進度視窗。
+
 ## [0.4.1] - 2026-12-26
 
 ### Added

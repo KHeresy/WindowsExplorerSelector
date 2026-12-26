@@ -1,6 +1,6 @@
 # Windows Explorer Selector
 
-版本：0.4.1
+版本：0.4.2
 
 > [!CAUTION]
 > **⚠️ 警語：本專案之程式碼、文件與圖示由 Gemini 和 GPT 協助產生。**  
