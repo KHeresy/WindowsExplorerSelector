@@ -1,6 +1,7 @@
 #include "SettingsDialog.h"
 #include "../Version.h"
 #include <QSettings>
+#include <QCheckBox>
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
@@ -14,9 +15,11 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
+#include <QProgressDialog>
 #include <QTextStream>
 #include <QUrl>
 #include <QVersionNumber>
+#include <memory>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -100,6 +103,7 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     });
 
     m_networkManager = new QNetworkAccessManager(this);
+    ui->btnCheckUpdate->setText(checkUpdateButtonText());
     connect(ui->btnCheckUpdate, &QPushButton::clicked, this, &SettingsDialog::onCheckUpdateClicked);
 
     // Make window non-resizable
@@ -108,6 +112,20 @@ SettingsDialog::SettingsDialog(QWidget *parent)
 
 SettingsDialog::~SettingsDialog()
 {
+    if (m_scoopProgressDialog) {
+        disconnect(m_scoopProgressDialog, nullptr, this, nullptr);
+        m_scoopProgressDialog->close();
+        m_scoopProgressDialog->deleteLater();
+        m_scoopProgressDialog = nullptr;
+    }
+    if (m_scoopProcess) {
+        disconnect(m_scoopProcess, nullptr, this, nullptr);
+        if (m_scoopProcess->state() != QProcess::NotRunning) {
+            m_scoopProcess->kill();
+            m_scoopProcess->waitForFinished(1000);
+        }
+        m_scoopProcess = nullptr;
+    }
     delete ui;
 }
 
@@ -166,12 +184,27 @@ QString SettingsDialog::resolveStableExecutablePath()
 
     QDir parentDir = exeInfo.dir();
     if (parentDir.cdUp()) {
+        const QFileInfo currentDirInfo(parentDir.filePath(QStringLiteral("current")));
         const QFileInfo currentExe(parentDir.filePath(QStringLiteral("current/") + exeName));
         if (currentExe.exists()) {
-            const QString currentCanonical = currentExe.canonicalFilePath();
-            const QString exeCanonical = exeInfo.canonicalFilePath();
-            if (!currentCanonical.isEmpty() &&
-                currentCanonical.compare(exeCanonical, Qt::CaseInsensitive) == 0) {
+            const QString currentCanonical = QDir::cleanPath(currentExe.canonicalFilePath());
+            const QString exeCanonical = QDir::cleanPath(exeInfo.canonicalFilePath());
+            const bool sameFile = !currentCanonical.isEmpty() &&
+                currentCanonical.compare(exeCanonical, Qt::CaseInsensitive) == 0;
+
+            const QString exeDirAbs = QDir::cleanPath(exeInfo.absolutePath());
+            const QString exeDirCanonical = QDir::cleanPath(exeInfo.dir().canonicalPath());
+            const QString junctionTarget = QDir::cleanPath(currentDirInfo.junctionTarget());
+            const QString currentDirCanonical = QDir::cleanPath(currentDirInfo.canonicalFilePath());
+
+            const bool matchesTarget = !junctionTarget.isEmpty() &&
+                (junctionTarget.compare(exeDirAbs, Qt::CaseInsensitive) == 0 ||
+                 junctionTarget.compare(exeDirCanonical, Qt::CaseInsensitive) == 0);
+            const bool matchesCurrentCanonical = !currentDirCanonical.isEmpty() &&
+                (currentDirCanonical.compare(exeDirAbs, Qt::CaseInsensitive) == 0 ||
+                 currentDirCanonical.compare(exeDirCanonical, Qt::CaseInsensitive) == 0);
+
+            if (sameFile || matchesTarget || matchesCurrentCanonical) {
                 return QDir::toNativeSeparators(QDir::cleanPath(currentExe.absoluteFilePath()));
             }
         }
@@ -182,14 +215,182 @@ QString SettingsDialog::resolveStableExecutablePath()
 
 bool SettingsDialog::isScoopInstall()
 {
-    const QFileInfo stableExe(resolveStableExecutablePath());
-    const QDir appDir = stableExe.dir();
-    return appDir.dirName().compare(QStringLiteral("current"), Qt::CaseInsensitive) == 0 &&
-           QFileInfo::exists(appDir.filePath(QStringLiteral("install.json"))) &&
-           QFileInfo::exists(appDir.filePath(QStringLiteral("manifest.json")));
+    const QDir appDir(QCoreApplication::applicationDirPath());
+    const bool hasNewMetadata =
+        QFileInfo::exists(appDir.filePath(QStringLiteral("scoop-install.json"))) &&
+        QFileInfo::exists(appDir.filePath(QStringLiteral("scoop-manifest.json")));
+    const bool hasLegacyMetadata =
+        QFileInfo::exists(appDir.filePath(QStringLiteral("install.json"))) &&
+        QFileInfo::exists(appDir.filePath(QStringLiteral("manifest.json")));
+    return hasNewMetadata || hasLegacyMetadata;
 }
 
 void SettingsDialog::onCheckUpdateClicked()
+{
+    if (!isScoopInstall()) {
+        fetchUpdateManifest(false);
+        return;
+    }
+
+    QSettings settings("ExplorerSelector", "ExplorerSelector");
+    const QString pref = settings.value("ScoopUpdateBeforeCheck").toString().toLower();
+    if (pref == QLatin1String("yes")) {
+        runScoopUpdateThenCheck();
+        return;
+    }
+    if (pref == QLatin1String("no")) {
+        fetchUpdateManifest(false);
+        return;
+    }
+
+    QMessageBox msgBox(this);
+    msgBox.setIcon(QMessageBox::Question);
+    msgBox.setWindowTitle(tr("Check for Updates (Scoop)"));
+    msgBox.setText(tr("Do you want to run \"scoop update\" to refresh Scoop buckets before checking for updates?"));
+    msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
+    msgBox.setDefaultButton(QMessageBox::Yes);
+    auto* dontAskCheckBox = new QCheckBox(tr("Don't ask again"), &msgBox);
+    msgBox.setCheckBox(dontAskCheckBox);
+
+    const int result = msgBox.exec();
+    if (result == QMessageBox::Cancel) {
+        return;
+    }
+
+    if (result == QMessageBox::Yes) {
+        if (dontAskCheckBox->isChecked()) {
+            settings.setValue("ScoopUpdateBeforeCheck", QStringLiteral("yes"));
+        }
+        runScoopUpdateThenCheck();
+    } else if (result == QMessageBox::No) {
+        if (dontAskCheckBox->isChecked()) {
+            settings.setValue("ScoopUpdateBeforeCheck", QStringLiteral("no"));
+        }
+        fetchUpdateManifest(false);
+    }
+}
+
+QString SettingsDialog::checkUpdateButtonText() const
+{
+    return isScoopInstall()
+        ? tr("Check for Updates (Scoop)")
+        : tr("Check for Updates");
+}
+
+void SettingsDialog::runScoopUpdateThenCheck()
+{
+    if (m_scoopProcess) {
+        return;
+    }
+
+    ui->btnCheckUpdate->setEnabled(false);
+    ui->btnCheckUpdate->setText(tr("Updating Scoop..."));
+
+    auto* proc = new QProcess(this);
+    m_scoopProcess = proc;
+
+    auto canceledByUser = std::make_shared<bool>(false);
+
+    auto closeProgressDialog = [this]() {
+        if (m_scoopProgressDialog) {
+            QProgressDialog* dlg = m_scoopProgressDialog;
+            m_scoopProgressDialog = nullptr;
+            disconnect(dlg, nullptr, this, nullptr);
+            dlg->close();
+            dlg->deleteLater();
+        }
+    };
+
+    auto* progressDlg = new QProgressDialog(tr("Updating Scoop buckets, please wait..."), tr("Cancel"), 0, 0, this);
+    progressDlg->setWindowTitle(tr("Updating Scoop"));
+    progressDlg->setWindowModality(Qt::WindowModal);
+    progressDlg->setMinimumDuration(0);
+    progressDlg->setAutoClose(false);
+    progressDlg->setAutoReset(false);
+    m_scoopProgressDialog = progressDlg;
+
+    connect(progressDlg, &QProgressDialog::canceled, this, [this, proc, canceledByUser, closeProgressDialog]() {
+        if (*canceledByUser) {
+            return;
+        }
+        *canceledByUser = true;
+        closeProgressDialog();
+        if (m_scoopProcess == proc) {
+            m_scoopProcess = nullptr;
+        }
+        disconnect(proc, nullptr, this, nullptr);
+        if (proc->state() != QProcess::NotRunning) {
+            proc->kill();
+        }
+        proc->deleteLater();
+        ui->btnCheckUpdate->setEnabled(true);
+        ui->btnCheckUpdate->setText(checkUpdateButtonText());
+    });
+
+    progressDlg->show();
+
+    const QString command = QStringLiteral(
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
+        "$scoopCmd = Get-Command scoop -ErrorAction SilentlyContinue; "
+        "if (-not $scoopCmd) { "
+        "$shimDir = Join-Path $env:USERPROFILE 'scoop\\shims'; "
+        "if (Test-Path $shimDir) { $env:PATH = \"$shimDir;$env:PATH\" } "
+        "}; "
+        "scoop update; "
+        "exit $LASTEXITCODE"
+    );
+
+    connect(proc, &QProcess::errorOccurred, this, [this, proc, canceledByUser, closeProgressDialog](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) {
+            return;
+        }
+        const QString errMsg = proc->errorString();
+        closeProgressDialog();
+        if (m_scoopProcess == proc) {
+            m_scoopProcess = nullptr;
+        }
+        proc->deleteLater();
+        if (*canceledByUser) {
+            return;
+        }
+        ui->btnCheckUpdate->setEnabled(true);
+        ui->btnCheckUpdate->setText(checkUpdateButtonText());
+        QMessageBox::warning(this, tr("Update Check Failed"),
+            tr("Failed to run \"scoop update\":\n%1").arg(errMsg));
+    });
+
+    connect(proc, &QProcess::finished, this, [this, proc, canceledByUser, closeProgressDialog](int exitCode, QProcess::ExitStatus exitStatus) {
+        const QString stdErr = QString::fromUtf8(proc->readAllStandardError()).trimmed();
+        const QString stdOut = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+        closeProgressDialog();
+        if (m_scoopProcess == proc) {
+            m_scoopProcess = nullptr;
+        }
+        proc->deleteLater();
+        if (*canceledByUser) {
+            return;
+        }
+
+        if (exitStatus != QProcess::NormalExit || exitCode != 0) {
+            ui->btnCheckUpdate->setEnabled(true);
+            ui->btnCheckUpdate->setText(checkUpdateButtonText());
+            const QString detail = !stdErr.isEmpty() ? stdErr : (!stdOut.isEmpty() ? stdOut : QString::number(exitCode));
+            QMessageBox::warning(this, tr("Update Check Failed"),
+                tr("Failed to run \"scoop update\":\n%1").arg(detail));
+            return;
+        }
+
+        fetchUpdateManifest(true);
+    });
+
+    proc->start(QStringLiteral("powershell.exe"), {
+        QStringLiteral("-NoProfile"),
+        QStringLiteral("-ExecutionPolicy"), QStringLiteral("Bypass"),
+        QStringLiteral("-Command"), command
+    });
+}
+
+void SettingsDialog::fetchUpdateManifest(bool scoopAlreadyUpdated)
 {
     ui->btnCheckUpdate->setEnabled(false);
     ui->btnCheckUpdate->setText(tr("Checking..."));
@@ -201,10 +402,10 @@ void SettingsDialog::onCheckUpdateClicked()
                       QStringLiteral("ExplorerSelector/%1").arg(QCoreApplication::applicationVersion()));
 
     QNetworkReply* reply = m_networkManager->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, scoopAlreadyUpdated]() {
         reply->deleteLater();
         ui->btnCheckUpdate->setEnabled(true);
-        ui->btnCheckUpdate->setText(tr("Check for Updates (Scoop)"));
+        ui->btnCheckUpdate->setText(checkUpdateButtonText());
 
         if (reply->error() != QNetworkReply::NoError) {
             QMessageBox::warning(this, tr("Update Check Failed"),
@@ -250,7 +451,7 @@ void SettingsDialog::onCheckUpdateClicked()
             QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
 
         if (ret == QMessageBox::Yes) {
-            if (!launchScoopUpdater()) {
+            if (!launchScoopUpdater(scoopAlreadyUpdated)) {
                 QMessageBox::warning(this, tr("Update Failed"),
                     tr("Failed to start the Scoop update script."));
                 return;
@@ -261,7 +462,7 @@ void SettingsDialog::onCheckUpdateClicked()
     });
 }
 
-bool SettingsDialog::launchScoopUpdater() const
+bool SettingsDialog::launchScoopUpdater(bool skipScoopUpdate) const
 {
     const QString scriptPath = QDir::toNativeSeparators(
         QDir(QDir::tempPath()).filePath(QStringLiteral("explorer-selector-scoop-update.ps1")));
@@ -296,10 +497,12 @@ bool SettingsDialog::launchScoopUpdater() const
            "    if (-not $scoopCmd) {\n"
            "        $shimDir = Join-Path $env:USERPROFILE 'scoop\\shims'\n"
            "        if (Test-Path $shimDir) { $env:PATH = \"$shimDir;$env:PATH\" }\n"
-           "    }\n"
-           "    Write-Host 'Updating Scoop buckets...' -ForegroundColor Cyan\n"
-           "    scoop update\n"
-           "    Write-Host 'Updating explorer-selector...' -ForegroundColor Cyan\n"
+           "    }\n";
+    if (!skipScoopUpdate) {
+        out << "    Write-Host 'Updating Scoop buckets...' -ForegroundColor Cyan\n"
+               "    scoop update\n";
+    }
+    out << "    Write-Host 'Updating explorer-selector...' -ForegroundColor Cyan\n"
            "    scoop update explorer-selector\n"
            "    if ($LASTEXITCODE -ne 0) {\n"
            "        throw \"scoop update exited with code $LASTEXITCODE\"\n"

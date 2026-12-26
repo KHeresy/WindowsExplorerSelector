@@ -4,6 +4,8 @@
 #include "ui_SettingsDialog.h"
 
 class QNetworkAccessManager;
+class QProcess;
+class QProgressDialog;
 
 class SettingsDialog : public QDialog
 {
@@ -26,8 +28,13 @@ private slots:
     void onCheckUpdateClicked();
 
 private:
-    bool launchScoopUpdater() const;
+    QString checkUpdateButtonText() const;
+    void runScoopUpdateThenCheck();
+    void fetchUpdateManifest(bool scoopAlreadyUpdated);
+    bool launchScoopUpdater(bool skipScoopUpdate) const;
 
     Ui::SettingsDialog *ui;
     QNetworkAccessManager *m_networkManager = nullptr;
+    QProcess *m_scoopProcess = nullptr;
+    QProgressDialog *m_scoopProgressDialog = nullptr;
 };

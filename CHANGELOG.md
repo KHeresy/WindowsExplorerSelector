@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.1] - 2026-12-26
+
+### Added
+
+- 在 Scoop 安裝環境點擊「透過 Scoop 檢查更新」前，新增確認對話框詢問是否要先執行 `scoop update` 以更新 Scoop buckets，並提供「以後不詢問」選項（儲存於 `QSettings`）；若檢查階段已執行過 `scoop update`，後續更新腳本會略過重複執行。
+- 執行 `scoop update` 期間新增模態 `QProgressDialog` 進度對話框（支援取消按鈕），明確反映背景更新作業正在進行。
+
+### Changed
+
+- 設定視窗的檢查更新按鈕文字改為依安裝來源動態顯示：Scoop 環境顯示「透過 Scoop 檢查更新」（`Check for Updates (Scoop)`），非 Scoop 環境顯示「檢查更新」（`Check for Updates`）。
+
+### Fixed
+
+- 修正 `SettingsDialog::isScoopInstall()` 僅檢查舊版 Scoop 檔名（`install.json` / `manifest.json`）與要求目錄名稱必須為 `current` 的問題，改為直接檢查 `applicationDirPath()` 並同時支援新版 Scoop 的 `scoop-install.json` 與 `scoop-manifest.json`（無論從 `current\` 或實際版本號資料夾啟動皆可正確偵測）；同時於 `resolveStableExecutablePath()` 補充 `QFileInfo::junctionTarget()` 比對 Windows NTFS Junction。
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

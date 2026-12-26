@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.1] - 2026-12-26
+
+### Added
+
+- Added a confirmation dialog before checking for updates on Scoop installations asking whether to run `scoop update` to refresh Scoop buckets first, with a "Don't ask again" checkbox persisted in `QSettings`; if `scoop update` was already run during the check, the updater script skips running it again.
+- Added a modal `QProgressDialog` (with a Cancel button) displayed while `scoop update` runs before checking for updates to clearly indicate background progress.
+
+### Changed
+
+- Dynamically updated the Settings dialog's check-update button label based on installation type: `"Check for Updates (Scoop)"` for Scoop installations and `"Check for Updates"` for non-Scoop installations.
+
+### Fixed
+
+- Fixed `SettingsDialog::isScoopInstall()` to check `applicationDirPath()` directly and recognize both Scoop's newer (`scoop-install.json` / `scoop-manifest.json`) and legacy (`install.json` / `manifest.json`) metadata filenames regardless of whether launched from `current\` or a versioned folder, and updated `resolveStableExecutablePath()` to also resolve Windows NTFS junctions via `QFileInfo::junctionTarget()`.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

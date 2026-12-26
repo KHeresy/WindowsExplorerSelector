@@ -1,6 +1,6 @@
 # Windows Explorer Selector
 
-Version: 0.4.0
+Version: 0.4.1
 
 > [!CAUTION]
 > **⚠️ Caution: The code, documentation, and icons in this project were generated with assistance from Gemini and GPT.**  
